@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "diagrams": [],
+  "visual_review_required": true,
+  "review_items": [
+    "Compare actual model backbone and branches with sources",
+    "Inspect overview-to-zoom correspondence",
+    "Inspect text/arrow collisions at presentation size",
+    "Assess whether diagrams explain the conclusion; do not equate static pass with visual acceptance"
+  ]
+}

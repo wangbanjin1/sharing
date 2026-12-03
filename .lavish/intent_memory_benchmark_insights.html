@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="parchment">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>意图、记忆与混合交互 Benchmark 洞察报告</title>
+<style>
+  :root {
+    --bg: #FBF7F0;
+    --paper: #FFFFFF;
+    --ink: #1F2937;
+    --navy: #1B365D;
+    --blue: #2B6CB0;
+    --teal: #0F766E;
+    --amber: #B45309;
+    --coral: #C53030;
+    --muted: #5A6577;
+    --border: #D5DCE4;
+    --code-bg: #F2ECE1;
+    --thead-bg: #EEF2F7;
+  }
+  [data-theme="github"] {
+    --bg: #F6F8FA;
+    --code-bg: #F6F8FA;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
+    font-family: "Songti SC", "SimSun", "Source Han Serif SC", "Microsoft YaHei", Georgia, serif;
+    font-size: 10.2pt; line-height: 1.66;
+    -webkit-font-smoothing: antialiased;
+  }
+  .toolbar {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 20px; background: rgba(255,255,255,0.95);
+    border-bottom: 1px solid var(--border);
+    font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+    font-size: 12.5px;
+  }
+  .toolbar-left { font-weight: 700; color: var(--navy); }
+  .toolbar-btns { display: flex; gap: 8px; }
+  .toolbar button {
+    border: 1px solid var(--border); background: #FFFFFF; color: var(--navy);
+    padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 12px;
+  }
+  .toolbar button.active { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+
+  .page {
+    max-width: 900px; margin: 20px auto 40px; padding: 38px 46px 46px;
+    background: var(--paper); border: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(27,54,93,0.06);
+  }
+  .cover-header {
+    border-top: 4px solid var(--navy); border-bottom: 1.5px solid var(--navy);
+    padding: 18px 0 16px; margin-bottom: 18px;
+  }
+  .cover-kicker {
+    font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+    font-size: 9pt; letter-spacing: 1.5px; color: var(--blue);
+    font-weight: 700; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .cover-title {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 21pt; font-weight: 700; color: var(--navy);
+    margin: 0 0 8px; line-height: 1.28;
+  }
+  .cover-sub {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 10.5pt; color: var(--muted); margin: 0 0 10px;
+  }
+  .cover-meta {
+    display: flex; flex-wrap: wrap; gap: 18px;
+    font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+    font-size: 8.8pt; color: var(--muted);
+  }
+
+  .toc-box {
+    background: #F8FAFC; border: 1px solid var(--border);
+    padding: 12px 18px; margin: 14px 0 22px;
+    font-family: "Microsoft YaHei", "Segoe UI", sans-serif; font-size: 9.2pt;
+  }
+  .toc-title { font-weight: 700; color: var(--navy); margin-bottom: 6px; font-size: 10pt; }
+  .toc-list { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 28px; }
+  .toc-list li { margin: 3px 0; break-inside: avoid; }
+  .toc-list a { color: var(--navy); text-decoration: none; }
+  .toc-list a:hover { color: var(--blue); text-decoration: underline; }
+
+  h2 {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 14.5pt; font-weight: 700; color: var(--navy);
+    border-bottom: 1.8px solid var(--navy); padding-bottom: 4px;
+    margin: 24px 0 10px; break-after: avoid;
+  }
+  h3 {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 11.5pt; font-weight: 700; color: var(--blue);
+    margin: 16px 0 7px; break-after: avoid;
+  }
+  h4 {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 10.2pt; font-weight: 700; color: var(--navy);
+    margin: 12px 0 5px; break-after: avoid;
+  }
+  p {
+    margin: 0 0 8px; text-align: justify; text-indent: 2em;
+  }
+  .tcolorbox p, li, td, th, .figure-caption { text-indent: 0; }
+  ul, ol { margin: 4px 0 10px 20px; padding: 0; }
+  li { margin-bottom: 4.5px; text-align: justify; }
+
+  code {
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: 8.6pt; background: var(--code-bg);
+    border: 1px solid #E5DFD3; border-radius: 3px;
+    padding: 0.5px 4px; color: #1E293B;
+  }
+
+  .tcolorbox {
+    border: 1px solid var(--border); border-left-width: 4px;
+    padding: 10px 14px; margin: 11px 0 14px; background: #FAFBFD;
+  }
+  .tcolorbox .box-title {
+    font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+    font-size: 9.5pt; font-weight: 700; margin-bottom: 4px;
+  }
+  .box-note { border-left-color: var(--navy); background: #F7F9FC; }
+  .box-note .box-title { color: var(--navy); }
+  .box-summary { border-left-color: var(--teal); background: #F4FBF9; }
+  .box-summary .box-title { color: var(--teal); }
+  .box-warn { border-left-color: var(--coral); background: #FFF8F8; }
+  .box-warn .box-title { color: var(--coral); }
+
+  /* Booktabs academic tables */
+  table {
+    width: 100%; border-collapse: collapse; margin: 10px 0 14px;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 8.3pt; line-height: 1.48;
+    border-top: 1.6px solid var(--navy); border-bottom: 1.6px solid var(--navy);
+  }
+  thead { display: table-header-group; }
+  th {
+    background: var(--thead-bg); color: var(--navy); font-weight: 700;
+    text-align: left; padding: 6px 7px; border-bottom: 1px solid var(--navy);
+  }
+  td {
+    padding: 5.5px 7px; vertical-align: top; border-bottom: 0.5px solid #DCE3EC;
+  }
+  tbody tr:nth-child(even) { background: #FAFBFD; }
+  tr { break-inside: avoid; }
+  td.c, th.c { text-align: center; }
+  .compact-table { font-size: 7.7pt; line-height: 1.38; }
+  .compact-table td, .compact-table th { padding: 4px 5.5px; }
+
+  .figure-wrap {
+    margin: 12px 0 16px; padding: 8px 10px;
+    border: 1px solid #E2E8F0; background: #FFFFFF;
+  }
+  .svg-box svg {
+    display: block; width: 100%; height: auto;
+  }
+  .figure-caption {
+    margin: 6px 2px 2px;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 8.4pt; line-height: 1.5; color: #374151;
+    text-align: left;
+  }
+  .figure-caption strong { color: var(--navy); }
+
+  @page {
+    size: A4 portrait;
+    margin: 11mm 11mm 13mm 11mm;
+  }
+  @media print {
+    html, body {
+      background: #FFFFFF !important;
+      font-size: 9.4pt; line-height: 1.56;
+    }
+    .toolbar { display: none !important; }
+    .page {
+      max-width: 100%; margin: 0; padding: 0;
+      border: none; box-shadow: none; background: #FFFFFF !important;
+    }
+    .figure-wrap {
+      break-inside: avoid;
+      padding: 4px 6px; margin: 8px 0 11px;
+    }
+    .tcolorbox { break-inside: auto; margin: 8px 0 10px; }
+    .page-break { break-before: auto !important; }
+    code { background: #F4F6F8 !important; border-color: #DCE3EC !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-left">意图、记忆与混合交互 Benchmark 洞察报告</div>
+    <div class="toolbar-btns">
+      <button id="btn-parchment" class="active" data-lavish-ui="true" onclick="setTheme('parchment')">暖阳米纸</button>
+      <button id="btn-github" data-lavish-ui="true" onclick="setTheme('github')">GitHub 简洁</button>
+    </div>
+  </div>
+  <main class="page">
+    <header class="cover-header">
+      <div class="cover-kicker">Benchmark Insights Technical Report</div>
+      <h1 class="cover-title">意图、记忆与混合交互 Benchmark 洞察报告</h1>
+      <p class="cover-sub">覆盖 35+ 公开评测基准、10 类代表性记忆架构对照与前沿自进化因果归因实证</p>
+      <div class="cover-meta">
+        <span><strong>整理范围</strong>：意图理解与多轮交互 · 长期记忆机制 · 混合漂移与测试时自进化</span>
+        <span><strong>实证来源</strong>：公开基准语料扫描 · 原论文消融数据 · 本地复现实验</span>
+      </div>
+    </header>
+
+    <nav class="toc-box">
+      <div class="toc-title">目录索引</div>
+      <ul class="toc-list">
+        <li><a href="#ch1">一、总体概况与核心结论</a></li>
+        <li><a href="#ch2">二、意图理解与多轮交互 Benchmark 洞察</a></li>
+        <li><a href="#ch3">三、长期记忆机制与记忆 Benchmark 洞察</a></li>
+        <li><a href="#ch4">四、混合交互与自进化 Benchmark 洞察</a></li>
+        <li><a href="#ch5">五、方法论规律、指标口径与选型对照</a></li>
+        <li><a href="#appendix">附录：核心 Benchmark 与记忆架构文献速查索引</a></li>
+      </ul>
+    </nav>
+
+    
+<section id="ch1" class="chapter">
+  <h2>一、总体概况与核心结论</h2>
+
+  <div class="tcolorbox box-note">
+    <div class="box-title">章节摘要</div>
+    <p>本报告整理了 35 项以上覆盖意图理解、长期记忆以及混合交互自进化的公开 Benchmark 与实证研究，涵盖经典分类与多轮状态追踪基准、真实口语表达与域外拒识语料、十类代表性记忆架构对照，以及 2025 至 2026 年流式自进化与因果归因基准。全文以实测统计数据与典型样本为依据，归纳出十条可复用的基准洞察。</p>
+  </div>
+
+  <h3>1.1 三类 Benchmark 版图与演进主线</h3>
+  <p>围绕对话智能体的意图理解与长期记忆评测，学术界与工业界逐步形成三条既独立又交汇的基准主线：其一是聚焦单轮解析、口语变体、域外拒识与多轮澄清的<strong>意图交互 Benchmark</strong>；其二是聚焦跨会话事实回忆、偏好演进、程序经验复用与受控遗忘的<strong>长期记忆 Benchmark</strong>；其三是将意图失配、有限耐心、隐式漂移与跨任务持久化学习纳入同一评测协议的<strong>混合协同与自进化 Benchmark</strong>。三类基准的演进阶段与代表性工作见图 1。</p>
+
+  <div class="figure-wrap">
+  <div class="svg-box"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="390" viewBox="0 0 960 390" style="font-family:'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif;background:#FFFFFF;">
+<rect x="0" y="0" width="960" height="390" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="17" font-weight="700" fill="#1B365D">三类 Benchmark 演进主线：从静态分类与事实回忆走向受限交互与因果归因</text>
+<text x="24" y="56" font-size="12" fill="#718096">横轴代表评测范式演进阶段，纵轴覆盖意图理解、长期记忆与两者协同自进化三条主线</text>
+<line x1="60" y1="86" x2="900" y2="86" stroke="#2B6CB0" stroke-width="2.5"/>
+<polygon points="900,80 916,86 900,92" fill="#2B6CB0"/>
+<circle cx="192" cy="86" r="7" fill="#1B365D"/>
+<rect x="60" y="106" width="265" height="266" rx="8" fill="#EDF2F7" stroke="#1B365D" stroke-width="1.5"/>
+<rect x="60" y="106" width="265" height="34" rx="8" fill="#1B365D"/>
+<rect x="60" y="130" width="265" height="10" fill="#1B365D"/>
+<text x="192" y="128" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">阶段一：静态单轮与回忆评测</text>
+<rect x="70" y="152" width="245" height="64" rx="5" fill="#FFFFFF" stroke="#CBD5E0" stroke-width="1"/>
+<rect x="70" y="152" width="4" height="64" rx="2" fill="#1B365D"/>
+<text x="82" y="170" font-size="11.5" font-weight="700" fill="#1B365D">意图侧</text>
+<text x="138" y="170" font-size="11" font-weight="700" fill="#1B365D">ATIS · SNIPS · BANKING77 · CLINC150</text>
+<text x="82" y="190" font-size="10.8" fill="#4A5568">单轮分类、槽位填充与基础域外拒识</text>
+<rect x="70" y="224" width="245" height="64" rx="5" fill="#FFFFFF" stroke="#CBD5E0" stroke-width="1"/>
+<rect x="70" y="224" width="4" height="64" rx="2" fill="#1B365D"/>
+<text x="82" y="242" font-size="11.5" font-weight="700" fill="#1B365D">记忆侧</text>
+<text x="138" y="242" font-size="11" font-weight="700" fill="#1B365D">LoCoMo · LongMemEval · BEAM</text>
+<text x="82" y="262" font-size="10.8" fill="#4A5568">给定长历史会话，测试显式提问下的事实回忆</text>
+<rect x="70" y="296" width="245" height="64" rx="5" fill="#FFFFFF" stroke="#CBD5E0" stroke-width="1"/>
+<rect x="70" y="296" width="4" height="64" rx="2" fill="#1B365D"/>
+<text x="82" y="314" font-size="11.5" font-weight="700" fill="#1B365D">主要盲区</text>
+<text x="138" y="314" font-size="11" font-weight="700" fill="#1B365D">理想沟通假设 · 字面重合捷径</text>
+<text x="82" y="334" font-size="10.8" fill="#4A5568">单靠静态问答难以区分架构优劣与真实交互能力</text>
+<circle cx="482" cy="86" r="7" fill="#2B6CB0"/>
+<rect x="350" y="106" width="265" height="266" rx="8" fill="#EBF8FF" stroke="#2B6CB0" stroke-width="1.5"/>
+<rect x="350" y="106" width="265" height="34" rx="8" fill="#2B6CB0"/>
+<rect x="350" y="130" width="265" height="10" fill="#2B6CB0"/>
+<text x="482" y="128" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">阶段二：非理想交互与行为测试</text>
+<rect x="360" y="152" width="245" height="64" rx="5" fill="#FFFFFF" stroke="#CBD5E0" stroke-width="1"/>
+<rect x="360" y="152" width="4" height="64" rx="2" fill="#2B6CB0"/>
+<text x="372" y="170" font-size="11.5" font-weight="700" fill="#2B6CB0">意图侧</text>
+<text x="428" y="170" font-size="11" font-weight="700" fill="#1B365D">TACT · FusedChat · ClarifyMT · RUT · C3</text>
+<text x="372" y="190" font-size="10.8" fill="#4A5568">闲聊切换、间接表达、12类歧义、不配合与分片</text>
+<text x="372" y="206" font-size="10.8" fill="#4A5568">退化</text>
+<rect x="360" y="224" width="245" height="64" rx="5" fill="#FFFFFF" stroke="#CBD5E0" stroke-width="1"/>
+<rect x="360" y="224" width="4" height="64" rx="2" fill="#2B6CB0"/>
+<text x="372" y="242" font-size="11.5" font-weight="700" fill="#2B6CB0">记忆侧</text>
+<text x="428" y="242" font-size="11" font-weight="700" fill="#1B365D">PersonaMem-v3 · BRIDGE · LoCoMo-Plus</text>
+<text x="372" y="262" font-size="10.8" fill="#4A5568">非对话行为信号、常驻应用型记忆与语义脱钩</text>
+<rect x="360" y="296" width="245" height="64" rx="5" fill="#FFFFFF" stroke="#CBD5E0" stroke-width="1"/>
+<rect x="360" y="296" width="4" height="64" rx="2" fill="#2B6CB0"/>
+<text x="372" y="314" font-size="11.5" font-weight="700" fill="#2B6CB0">核心跃升</text>
+<text x="428" y="314" font-size="11" font-weight="700" fill="#1B365D">从问过去转向做当下</text>
+<text x="372" y="334" font-size="10.8" fill="#4A5568">测不提醒能否自觉守规、测盲猜与真问清拆分</text>
+<circle cx="777" cy="86" r="7" fill="#0F766E"/>
+<rect x="640" y="106" width="275" height="266" rx="8" fill="#E6FFFA" stroke="#0F766E" stroke-width="1.5"/>
+<rect x="640" y="106" width="275" height="34" rx="8" fill="#0F766E"/>
+<rect x="640" y="130" width="275" height="10" fill="#0F766E"/>
+<text x="777" y="128" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">阶段三：混合协同与因果自进化</text>
+<rect x="650" y="152" width="255" height="64" rx="5" fill="#FFFFFF" stroke="#CBD5E0" stroke-width="1"/>
+<rect x="650" y="152" width="4" height="64" rx="2" fill="#0F766E"/>
+<text x="662" y="170" font-size="11.5" font-weight="700" fill="#0F766E">混合漂移</text>
+<text x="718" y="170" font-size="11" font-weight="700" fill="#1B365D">Drift-Bench++ · τ²-Bench · UserBench</text>
+<text x="662" y="190" font-size="10.8" fill="#4A5568">有限耐心、隐式意图漂移与双端协同状态库</text>
+<rect x="650" y="224" width="255" height="64" rx="5" fill="#FFFFFF" stroke="#CBD5E0" stroke-width="1"/>
+<rect x="650" y="224" width="4" height="64" rx="2" fill="#0F766E"/>
+<text x="662" y="242" font-size="11.5" font-weight="700" fill="#0F766E">流式进化</text>
+<text x="718" y="242" font-size="11" font-weight="700" fill="#1B365D">Evo-Memory · EvoMemBench</text>
+<text x="662" y="262" font-size="10.8" fill="#4A5568">任务流体验复用、回合内/跨回合四象限与负迁移</text>
+<rect x="650" y="296" width="255" height="64" rx="5" fill="#FFFFFF" stroke="#CBD5E0" stroke-width="1"/>
+<rect x="650" y="296" width="4" height="64" rx="2" fill="#0F766E"/>
+<text x="662" y="314" font-size="11.5" font-weight="700" fill="#0F766E">因果归因</text>
+<text x="718" y="314" font-size="11" font-weight="700" fill="#1B365D">PAST-Bench · GroundEval · RuVerBench</text>
+<text x="662" y="334" font-size="10.8" fill="#4A5568">跨会话清空、成对开关消融 Δ 与轨迹机制分 </text>
+<text x="662" y="350" font-size="10.8" fill="#4A5568">Mech</text>
+</svg></div>
+  <p class="figure-caption"><strong>图 1：意图、记忆与混合 Benchmark 三阶段演进与代表工作</strong><br/>&emsp;&emsp;纵观三阶段变化，评测范式已从理想沟通假设下的单轮分类与显式提问回忆，转向非理想真实用户交互、常驻应用型记忆与严格跨会话清空下的因果机制归因。</p>
+</div>
+
+
+  <p>具体而言，早期评测集普遍依赖两项理想假设：在意图侧默认用户单轮说清需求且目标中途不变；在记忆侧默认评测仅需在显式提问时从历史文本中找回旧事实。然而近年实证研究表明，这两项假设在真实交互中均不成立。当前前沿基准的演进重心集中在三点：第一，打破理想沟通假设，引入槽位缺失、冗长干扰、中途改口与有限耐心约束；第二，将记忆评测从“回答过去说过什么（Recall）”推进至“新任务不提醒时能否自觉执行历史规则（Always-on Applied Memory）”；第三，通过物理清空短期上下文与成对开关消融，剥离基座模型捷径与持久化记忆的真实贡献。</p>
+
+  <h3>1.2 跨 35+ 基准提炼的十条核心洞察</h3>
+  <p>基于全部实测语料扫描、原论文消融实验与本地严格复现结果，核心量化结论见表 1。</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:6%;">序号</th>
+        <th style="width:17%;">核心维度</th>
+        <th style="width:52%;">实证结论与量化锚点</th>
+        <th style="width:25%;">主要参考来源</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="c">1</td>
+        <td><strong>真实口语与轻疑问祈使</strong></td>
+        <td>域内正向诉求中轻疑问句占比高达 <code>39.6%</code>，第一人称锚定占 <code>46.7%</code>，极简短语占 <code>17.3%</code>，且槽位语序自由重组；直接以问号判定“仅咨询”会导致严重误拒。</td>
+        <td><code>CLINC150</code>（N=4,500）</td>
+      </tr>
+      <tr>
+        <td class="c">2</td>
+        <td><strong>中文多轮省略与去翻译腔</strong></td>
+        <td>中文多轮对话中指代理解占 <code>34.1%</code>、省略成分占 <code>23.4%</code>、次轮零主语极简省略达 <code>28.6%</code>、跨轮记忆占 <code>17.5%</code>，且显著偏好话题前置与“把/给/帮我”主动态。</td>
+        <td><code>C3-Bench</code>（1,024 轮）</td>
+      </tr>
+      <tr>
+        <td class="c">3</td>
+        <td><strong>非理想用户先验与多轮退化</strong></td>
+        <td>真实场景中“关键槽位缺失”先验高达 <code>63.06%</code>，“背景过载”与“中途改口”各约 <code>14%–15%</code>；完整指令拆分为 3–6 片分轮释放后，模型平均掉点达 <code>39%</code>。</td>
+        <td><code>RUT-Bench</code>、<code>LostInConversation</code></td>
+      </tr>
+      <tr>
+        <td class="c">4</td>
+        <td><strong>隐式意图漂移与盲猜拆分</strong></td>
+        <td>10 周 <code>16,596</code> 条生产多轮会话中 <code>23.7%</code> 存在双裁判一致的意图失配；将总成功拆分为 <code>Earned</code>（问清做对）与 <code>Inferred</code>（未问清蒙对）才能识别盲猜虚高。</td>
+        <td><code>Drift-Bench++</code>（ProdAgent 实测）</td>
+      </tr>
+      <tr>
+        <td class="c">5</td>
+        <td><strong>传统回忆基准盲区</strong></td>
+        <td>仅用“原文+笔记双存、BM25+余弦 RRF、Top-3 原文+时间升序”的极简架构，单次仅耗 <code>5–7K Token</code>（省 <code>17–154×</code>）即在三大记忆基准打平或反超重型框架。</td>
+        <td><code>BRIDGE</code>（NeurIPS 2026）</td>
+      </tr>
+      <tr>
+        <td class="c">6</td>
+        <td><strong>表示形式决定能力反转</strong></td>
+        <td>在常驻应用测试中，拆原子事实的 <code>LangMem</code> 显式规则遵守达 <code>80%</code>（<code>BRIDGE</code> 为 <code>35%</code>）；保留块级原文的 <code>BRIDGE</code> 隐式流程归纳达 <code>88%</code>（<code>LangMem</code> 为 <code>55%</code>）。</td>
+        <td><code>BRIDGE</code>（§4 对抗测试）</td>
+      </tr>
+      <tr>
+        <td class="c">7</td>
+        <td><strong>呈现失败与常驻指令置顶</strong></td>
+        <td>许多“召回失败”实质是“呈现失败”：不动底层存储与检索，仅将常驻指令拎至上下文顶部，规则遵守率从 <code>52.6%</code>（10/19）升至 <code>94.7%</code>（18/19）；通用摘要置顶反跌至 <code>40.0%</code>。</td>
+        <td><code>BRIDGE</code>（§4.3 呈现诊断）</td>
+      </tr>
+      <tr>
+        <td class="c">8</td>
+        <td><strong>建图与普通向量实测边界</strong></td>
+        <td>单用户场景下时序图谱 <code>76.5%</code> 边直连中心 User 退化为浅星型；同等 Top-8 召回下 <code>Zep-Strict</code> 与 <code>Mem0</code> 上下文（<code>~1,070 Token</code>）、耗时（<code>~2.5s</code>）与通过率（<code>72.7%</code>）持平；不滤失效边掉至 <code>63.6%</code>。</td>
+        <td><code>Zep</code> 与 <code>Mem0</code> 严格原论文复现</td>
+      </tr>
+      <tr>
+        <td class="c">9</td>
+        <td><strong>记忆负迁移与显式遗忘困境</strong></td>
+        <td>强模型裸跑超 <code>45%</code> 时，注入真值经验仍可能致 <code>-2.0</code> 至 <code>-9.1 pp</code> 负迁移；简单任务上无记忆强上下文（<code>52.1%</code>）优于全部记忆方法；显式遗忘成功率 <code>≤ 1.5%</code>，暴力重编误伤 <code>30.2 pp</code>。</td>
+        <td><code>REM</code>、<code>EvoMemBench</code>、<code>BEMULA</code>、<code>MemSecBench</code></td>
+      </tr>
+      <tr>
+        <td class="c">10</td>
+        <td><strong>同分不同路与因果归因</strong></td>
+        <td>两个框架即使取得相同总增益（<code>Δ = +0.13</code>），机制证据分仍可明显分化（<code>0.64</code> 对比 <code>0.57</code>）；须经跨会话清空、成对开关消融与遥测取证才能验证真实持久化学习。</td>
+        <td><code>PAST-Bench</code>、<code>GroundEval</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="tcolorbox box-summary">
+    <div class="box-title">本章小结</div>
+    <p>意图与记忆评测的核心难点在于区分“真实交互与记忆利用能力”与“语料捷径及碰巧猜对”。后续各章分别就意图交互基准、长期记忆基准及混合自进化基准逐项展开实证拆解。</p>
+  </div>
+</section>
+
+
+<section id="ch2" class="chapter">
+  <h2>二、意图理解与多轮交互 Benchmark 洞察</h2>
+
+  <div class="tcolorbox box-note">
+    <div class="box-title">章节摘要</div>
+    <p>本章梳理经典 SLU、多意图、多轮状态追踪与分级路由基准的演进规律与口径陷阱，并基于 11 个对话 Benchmark 的原始语料与提示词源码扫描，详细拆解真实口语表达、中英句法差异、域外与不可答拒识边界、闲聊切换、多轮歧义及不配合用户行为。</p>
+  </div>
+
+  <h3>2.1 经典单轮、多意图、DST 与分级路由基准</h3>
+  <p>从 1990 年代 DARPA ATIS 到近年智能体工具路由，意图基准的核心难度由三条正交轴决定：<strong>标签基数</strong>（从单域 10 余类扩展至跨领域 77–150 类乃至开放工具集）、<strong>标签开放性</strong>（从闭集单意图扩展至域外拒识 OOS 与多意图并发），以及<strong>交互轮次</strong>（从单轮槽位填充扩展至跨多轮状态追踪 DST 与主动澄清）。主要经典基准与对应指标陷阱见表 2。</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:16%;">代表 Benchmark</th>
+        <th style="width:15%;">任务定位</th>
+        <th style="width:33%;">核心数据集特征与难度轴</th>
+        <th style="width:36%;">实证结论与指标口径陷阱</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>ATIS / SNIPS</code></td>
+        <td>闭集单意图 + 槽位填充</td>
+        <td>单域窄词表（航旅 / 语音助手），标准 JointBERT 与 Stack-Propagation 起步基线。</td>
+        <td>单域分布高度收敛，准确率已近饱和；若仅报槽位 Micro-F1 而忽略整句精确匹配（Sentence Exact Match），易高估可用性。</td>
+      </tr>
+      <tr>
+        <td><code>BANKING77</code><br><code>CLINC150</code></td>
+        <td>高基数细粒度与 OOS 拒识</td>
+        <td><code>BANKING77</code> 聚焦金融单域 77 个易混淆细意图；<code>CLINC150</code> 覆盖 10 域 150 意图 + 1,000 条域外样本。</td>
+        <td>小样本细粒度意图下双塔句向量与对比学习显著优于盲目微调；OOS 指标若混算域内准确率而未单独报 OOS Recall，会掩盖越界漏放。</td>
+      </tr>
+      <tr>
+        <td><code>MixATIS / MixSNIPS</code><br><code>TOP</code></td>
+        <td>多意图并发与层次化嵌套</td>
+        <td>单句含 1–3 个并发意图（<code>AGIF / GL-GIN</code>），<code>TOP</code> 评测嵌套组合式语义框架。</td>
+        <td>多意图整句精确匹配与单意图 F1 之间存在约 <code>30 pp</code> 的合取鸿沟；<code>GL-GIN</code> 非自回归图交互在提分同时实现 <code>11.88×</code> 推理加速。</td>
+      </tr>
+      <tr>
+        <td><code>MultiWOZ 2.4</code><br><code>SGD / LDST</code></td>
+        <td>多轮对话状态追踪（DST）</td>
+        <td>跨领域多轮槽位继承、修改与指代，<code>SGD</code> 检验零样本新模式泛化。</td>
+        <td>联合目标准确率（JGA）随对话轮次加深呈指数衰减；若未统一规范槽位归一化与同义词映射，跨论文 JGA 不可直接横比。</td>
+      </tr>
+      <tr>
+        <td><code>ADB / SCL / CIC</code></td>
+        <td>域外边界与共形澄清</td>
+        <td><code>ADB</code> 构造自适应球面边界检测 OOS；<code>CIC</code> 引入共形预测集合控制主动澄清风险。</td>
+        <td>通过共形预测给出有限样本覆盖率保证，将“何时直通、何时反问”从经验阈值转为可控风险边界。</td>
+      </tr>
+      <tr>
+        <td><code>FrugalGPT / RouteLLM</code><br><code>AutoMix / SetFit+LLM</code></td>
+        <td>分级级联与路由基准</td>
+        <td>评测小模型/强模型路由与级联降本效果，亚马逊实证对比 <code>SetFit + LLM</code> 混合方案。</td>
+        <td>实测 <code>SetFit</code> 与大模型存在 <code>56×</code> 时延差距；级联生效依赖成本比与验真器误升级率约束（需严格控制尾延迟与误升比例）。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 真实口语表达变体与中英句法差异实测</h3>
+  <p>对本地已获取的 11 个对话 Benchmark 语料与源码进行全量扫描后发现，真实用户表达与人工编写的规范书面模板存在显著落差。下面分别从基础句型分布、间接语用策略以及中英平行多轮特征三方面展开。</p>
+
+  <h4>1. 基础句型、语序重组与拼写瑕疵（CLINC150 实测）</h4>
+  <p><code>CLINC150</code> 测试集包含 10 大业务域 150 类域内意图（4,500 条）与 1,000 条域外请求（<code>oos_test</code>）。全量统计结果见图 2。其中两项现象对意图基准设计尤为关键：第一，<strong>疑问句承载近四成正向诉求</strong>（域内 <code>39.6%</code>，含特殊疑问 <code>31.1%</code> 与是非疑问 <code>8.5%</code>），模型不能简单将疑问句归入“仅咨询不执行”；第二，<strong>关键要素语序自由重组与少量输入瑕疵并存</strong>（例如 <code>book_flight</code> 与 <code>schedule_meeting</code> 中动作、地点、星期与时刻的位置高频互换，且存在 <code>thusday / todayi / politicsu</code> 等 <code>3%–5%</code> 的打字或语音转写错字）。</p>
+
+  <div class="figure-wrap">
+  <div class="svg-box"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="410" viewBox="0 0 960 410" style="font-family:'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif;background:#FFFFFF;">
+<rect x="0" y="0" width="960" height="410" fill="#FFFFFF"/>
+<text x="24" y="32" font-size="16.5" font-weight="700" fill="#1B365D">CLINC150 真实语料分布：域内基础句型（N=4,500）与域外语义分类（N=1,000）</text>
+<text x="24" y="52" font-size="11.5" fill="#718096">数据来源：clinc/oos-eval 测试集全量扫描；域内正向请求中轻疑问句近四成，域外长尾与近端越界并存</text>
+<rect x="20" y="68" width="455" height="324" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="36" y="92" font-size="13.5" font-weight="700" fill="#1B365D">左：域内测试集基础句型占比（多标签可共存）</text>
+<rect x="488" y="68" width="452" height="324" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="504" y="92" font-size="13.5" font-weight="700" fill="#1B365D">右：域外测试集（oos_test）语义领域占比</text>
+<text x="36" y="128" font-size="11.2" fill="#1B365D">第一人称锚定 (my/me/I&#x27;m)</text>
+<rect x="202" y="116" width="225" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="202" y="116" width="210" height="17" rx="3" fill="#1B365D"/>
+<text x="418" y="128" font-size="11" font-weight="700" fill="#1B365D">46.7%</text>
+<text x="36" y="161" font-size="11.2" fill="#1B365D">疑问句表诉求 / 查询</text>
+<rect x="202" y="149" width="225" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="202" y="149" width="178" height="17" rx="3" fill="#2B6CB0"/>
+<text x="386" y="161" font-size="11" font-weight="700" fill="#2B6CB0">39.6%</text>
+<text x="36" y="194" font-size="11.2" fill="#1B365D">碎片化 / 无主语极简短语</text>
+<rect x="202" y="182" width="225" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="202" y="182" width="77" height="17" rx="3" fill="#3182CE"/>
+<text x="285" y="194" font-size="11" font-weight="700" fill="#3182CE">17.3%</text>
+<text x="36" y="227" font-size="11.2" fill="#1B365D">陈述需求或背景</text>
+<rect x="202" y="215" width="225" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="202" y="215" width="73" height="17" rx="3" fill="#0F766E"/>
+<text x="281" y="227" font-size="11" font-weight="700" fill="#0F766E">16.4%</text>
+<text x="36" y="260" font-size="11.2" fill="#1B365D">直接祈使命令</text>
+<rect x="202" y="248" width="225" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="202" y="248" width="71" height="17" rx="3" fill="#0F766E"/>
+<text x="279" y="260" font-size="11" font-weight="700" fill="#0F766E">15.9%</text>
+<text x="36" y="293" font-size="11.2" fill="#1B365D">情态委婉请求 (can/could)</text>
+<rect x="202" y="281" width="225" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="202" y="281" width="48" height="17" rx="3" fill="#4A5568"/>
+<text x="256" y="293" font-size="11" font-weight="700" fill="#4A5568">10.8%</text>
+<text x="36" y="326" font-size="11.2" fill="#1B365D">时间 / 条件从句</text>
+<rect x="202" y="314" width="225" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="202" y="314" width="36" height="17" rx="3" fill="#B45309"/>
+<text x="244" y="326" font-size="11" font-weight="700" fill="#B45309">8.2%</text>
+<text x="36" y="359" font-size="11.2" fill="#1B365D">并列叠加与否定排除</text>
+<rect x="202" y="347" width="225" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="202" y="347" width="28" height="17" rx="3" fill="#C53030"/>
+<text x="236" y="359" font-size="11" font-weight="700" fill="#C53030">6.3%</text>
+<text x="504" y="128" font-size="11.2" fill="#1B365D">跨领域长尾问答 (法律/医疗等)</text>
+<rect x="688" y="116" width="212" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="688" y="116" width="209" height="17" rx="3" fill="#4A5568"/>
+<text x="903" y="128" font-size="11" font-weight="700" fill="#4A5568">59.1%</text>
+<text x="504" y="161" font-size="11.2" fill="#1B365D">设备与网络邻近动作 (近端越界)</text>
+<rect x="688" y="149" width="212" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="688" y="149" width="32" height="17" rx="3" fill="#C53030"/>
+<text x="726" y="161" font-size="11" font-weight="700" fill="#C53030">9.2%</text>
+<text x="504" y="194" font-size="11.2" fill="#1B365D">百科知识与数理计算</text>
+<rect x="688" y="182" width="212" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="688" y="182" width="26" height="17" rx="3" fill="#2B6CB0"/>
+<text x="720" y="194" font-size="11" font-weight="700" fill="#2B6CB0">7.4%</text>
+<text x="504" y="227" font-size="11.2" fill="#1B365D">新闻、体育与娱乐资讯</text>
+<rect x="688" y="215" width="212" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="688" y="215" width="23" height="17" rx="3" fill="#3182CE"/>
+<text x="717" y="227" font-size="11" font-weight="700" fill="#3182CE">6.5%</text>
+<text x="504" y="260" font-size="11.2" fill="#1B365D">生活攻略与购物推荐</text>
+<rect x="688" y="248" width="212" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="688" y="248" width="20" height="17" rx="3" fill="#0F766E"/>
+<text x="714" y="260" font-size="11" font-weight="700" fill="#0F766E">5.8%</text>
+<text x="504" y="293" font-size="11.2" fill="#1B365D">金融、账单与支付操作</text>
+<rect x="688" y="281" width="212" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="688" y="281" width="18" height="17" rx="3" fill="#B45309"/>
+<text x="712" y="293" font-size="11" font-weight="700" fill="#B45309">5.1%</text>
+<text x="504" y="326" font-size="11.2" fill="#1B365D">个人主观闲聊与情感互动</text>
+<rect x="688" y="314" width="212" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="688" y="314" width="13" height="17" rx="3" fill="#553C9A"/>
+<text x="707" y="326" font-size="11" font-weight="700" fill="#553C9A">3.7%</text>
+<text x="504" y="359" font-size="11.2" fill="#1B365D">出行与本地生活服务</text>
+<rect x="688" y="347" width="212" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="688" y="347" width="11" height="17" rx="3" fill="#718096"/>
+<text x="705" y="359" font-size="11" font-weight="700" fill="#718096">3.2%</text>
+</svg></div>
+  <p class="figure-caption"><strong>图 2：CLINC150 域内基础句型分布与域外语义分类实测</strong><br/>&emsp;&emsp;左侧统计 4,500 条域内测试句的多标签句型占比，第一人称锚定与疑问祈使居首；右侧统计 1,000 条域外样本的语义分布，设备与网络控制类近端越界占比达 9.2%，是最易引发误放行的难点。</p>
+</div>
+
+
+  <h4>2. 间接语用五类策略与中英多轮句法特征（IndirectRequests 与 C3-Bench）</h4>
+  <p>在真实任务对话中，用户往往不直接报出目标类别或参数值。<code>IndirectRequests</code>（COLING 2025，共 453 条间接请求，测试集 194 条）将绕弯子表达归纳为 5 类策略，并标注常识推理跨度（<code>mean_world_understanding</code>）：占比最高的是<strong>下位具象词替换</strong>（<code>Hyponym Swap</code>，<code>34.2%</code>，155/453 条，例如不说 <code>Music</code> 而说具体流行/说唱歌手演出），其次为<strong>业务理由与情境暗示</strong>（<code>Justification</code> 等合计 <code>30.2%</code>，例如以“减少碳排放”暗示拼车），其余三类为<strong>口语展开</strong>（<code>Simple Elaboration</code>）、<strong>俗称/近义替换</strong>（<code>Synonym Swap</code>）与<strong>闲聊填充包装</strong>（<code>Small Talk</code>）。</p>
+
+  <p>与此同时，直接翻译英文对话语料极易引入浓重“翻译腔”。<code>C3-Bench</code>（腾讯开源，256 组中英平行多轮对话、共 1,024 轮，单任务/多任务/拒答/反问各占 <code>25.0%</code>）的平行语料统计（见图 3 与表 3）显示，中文多轮对话高度依赖<strong>指代理解</strong>（<code>34.1%</code>）、<strong>次轮极简零主语省略</strong>（<code>28.6%</code>）、<strong>省略成分承接</strong>（<code>23.4%</code>）以及<strong>跨轮长期记忆</strong>（<code>17.5%</code>），句法上显著倾向话题前置与主动动词短语。</p>
+
+  <div class="figure-wrap">
+  <div class="svg-box"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="390" viewBox="0 0 960 390" style="font-family:'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif;background:#FFFFFF;">
+<rect x="0" y="0" width="960" height="390" fill="#FFFFFF"/>
+<text x="24" y="32" font-size="16.5" font-weight="700" fill="#1B365D">间接语用与中文多轮特征：IndirectRequests（N=453）与 C3-Bench（1,024 轮）</text>
+<text x="24" y="52" font-size="11.5" fill="#718096">左图展示绕弯子间接表达的策略占比；右图展示中文多轮对话中的指代、省略与去翻译腔句法实测频率</text>
+<rect x="20" y="68" width="445" height="304" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="36" y="92" font-size="13.5" font-weight="700" fill="#1B365D">IndirectRequests 间接表达策略分布</text>
+<rect x="480" y="68" width="460" height="304" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="496" y="92" font-size="13.5" font-weight="700" fill="#1B365D">C3-Bench 1,024 轮中文多轮现象与自然句法占比</text>
+<text x="38" y="122" font-size="12" font-weight="700" fill="#1B365D">下位具象词替换 (Hyponym Swap)</text>
+<text x="38" y="138" font-size="10.5" fill="#718096">用子活动替代目标大类</text>
+<rect x="38" y="146" width="330" height="22" rx="4" fill="#E2E8F0"/>
+<rect x="38" y="146" width="246" height="22" rx="4" fill="#1B365D"/>
+<text x="292" y="162" font-size="12" font-weight="700" fill="#1B365D">34.2%</text>
+<text x="38" y="202" font-size="12" font-weight="700" fill="#1B365D">业务理由与情境暗示 (Justification等)</text>
+<text x="38" y="218" font-size="10.5" fill="#718096">借现实原因推导参数底线</text>
+<rect x="38" y="226" width="330" height="22" rx="4" fill="#E2E8F0"/>
+<rect x="38" y="226" width="217" height="22" rx="4" fill="#2B6CB0"/>
+<text x="263" y="242" font-size="12" font-weight="700" fill="#2B6CB0">30.2%</text>
+<text x="38" y="282" font-size="12" font-weight="700" fill="#1B365D">口语展开/近义词/闲聊包装 (其余3类)</text>
+<text x="38" y="298" font-size="10.5" fill="#718096">Elaboration + Synonym + SmallTalk</text>
+<rect x="38" y="306" width="330" height="22" rx="4" fill="#E2E8F0"/>
+<rect x="38" y="306" width="256" height="22" rx="4" fill="#0F766E"/>
+<text x="302" y="322" font-size="12" font-weight="700" fill="#0F766E">35.6%</text>
+<text x="496" y="126" font-size="11.2" fill="#1B365D">指代理解 (349 轮)</text>
+<rect x="680" y="114" width="212" height="16" rx="3" fill="#E2E8F0"/>
+<rect x="680" y="114" width="204" height="16" rx="3" fill="#1B365D"/>
+<text x="890" y="126" font-size="11" font-weight="700" fill="#1B365D">34.1%</text>
+<text x="496" y="157" font-size="11.2" fill="#1B365D">次轮极简零主语省略 (293 轮)</text>
+<rect x="680" y="145" width="212" height="16" rx="3" fill="#E2E8F0"/>
+<rect x="680" y="145" width="171" height="16" rx="3" fill="#2B6CB0"/>
+<text x="857" y="157" font-size="11" font-weight="700" fill="#2B6CB0">28.6%</text>
+<text x="496" y="188" font-size="11.2" fill="#1B365D">省略成分承接 (240 轮)</text>
+<rect x="680" y="176" width="212" height="16" rx="3" fill="#E2E8F0"/>
+<rect x="680" y="176" width="140" height="16" rx="3" fill="#3182CE"/>
+<text x="826" y="188" font-size="11" font-weight="700" fill="#3182CE">23.4%</text>
+<text x="496" y="219" font-size="11.2" fill="#1B365D">主动请求“帮我/帮忙”</text>
+<rect x="680" y="207" width="212" height="16" rx="3" fill="#E2E8F0"/>
+<rect x="680" y="207" width="137" height="16" rx="3" fill="#0F766E"/>
+<text x="823" y="219" font-size="11" font-weight="700" fill="#0F766E">22.9%</text>
+<text x="496" y="250" font-size="11.2" fill="#1B365D">跨多轮长期记忆复用 (179 轮)</text>
+<rect x="680" y="238" width="212" height="16" rx="3" fill="#E2E8F0"/>
+<rect x="680" y="238" width="105" height="16" rx="3" fill="#553C9A"/>
+<text x="791" y="250" font-size="11" font-weight="700" fill="#553C9A">17.5%</text>
+<text x="496" y="281" font-size="11.2" fill="#1B365D">句末语气词柔化 (吗/呢/吧)</text>
+<rect x="680" y="269" width="212" height="16" rx="3" fill="#E2E8F0"/>
+<rect x="680" y="269" width="102" height="16" rx="3" fill="#B45309"/>
+<text x="788" y="281" font-size="11" font-weight="700" fill="#B45309">17.1%</text>
+<text x="496" y="312" font-size="11.2" fill="#1B365D">条件/因果前置串联 (123 轮)</text>
+<rect x="680" y="300" width="212" height="16" rx="3" fill="#E2E8F0"/>
+<rect x="680" y="300" width="72" height="16" rx="3" fill="#4A5568"/>
+<text x="758" y="312" font-size="11" font-weight="700" fill="#4A5568">12.0%</text>
+<text x="496" y="343" font-size="11.2" fill="#1B365D">话题前置流水短句</text>
+<rect x="680" y="331" width="212" height="16" rx="3" fill="#E2E8F0"/>
+<rect x="680" y="331" width="68" height="16" rx="3" fill="#718096"/>
+<text x="754" y="343" font-size="11" font-weight="700" fill="#718096">11.4%</text>
+</svg></div>
+  <p class="figure-caption"><strong>图 3：IndirectRequests 间接表达策略占比与 C3-Bench 中文多轮句法特征</strong><br/>&emsp;&emsp;左图显示下位具象词替换与理由暗示合计超过六成间接诉求；右图表明中文多轮语料中指代、极简省略与主动态请求出现频率极高，评测数据须避免直译英文长从句。</p>
+</div>
+
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:18%;">中英句法对照项</th>
+        <th style="width:16%;">C3-Bench 实测占比</th>
+        <th style="width:31%;">英文常见原结构（直译易生硬）</th>
+        <th style="width:35%;">中文自然表达改写规律</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>话题前置流水句</td>
+        <td class="c"><code>11.4%</code></td>
+        <td>严格 SVO + 句尾长介词与时间状语</td>
+        <td>先抛时间或业务对象作为话题，再用逗号接短句提要求。</td>
+      </tr>
+      <tr>
+        <td>主动态“把/给/帮我”</td>
+        <td class="c"><code>22.9%</code> / <code>4.9%</code></td>
+        <td>被动语态与名物化结构（needs to be kept...）</td>
+        <td>去被动化，转为“帮我/帮忙/把/给”开头的主动态动词短语。</td>
+      </tr>
+      <tr>
+        <td>次轮零主语省略</td>
+        <td class="c"><code>28.6%</code>（293 轮）</td>
+        <td>每子句补全主语与宾语代词（Yes, I want it...）</td>
+        <td>多轮回复大面积省略主语、动词与代词，允许直接报核心槽位。</td>
+      </tr>
+      <tr>
+        <td>因果/条件前置</td>
+        <td class="c"><code>12.0%</code>（123 轮）</td>
+        <td>主句在前、原因或条件从句在后（...because...）</td>
+        <td>习惯因果/条件前置（因为/如果…的话），或急促口语在句尾用“对了…”倒装补叙。</td>
+      </tr>
+      <tr>
+        <td>句末语气词柔化</td>
+        <td class="c"><code>17.1%</code>（175 轮）</td>
+        <td>长情态委婉套话（Would you mind possibly...）</td>
+        <td>改用短促请求词搭配句末“吗 / 呢 / 吧 / 行不行”按情绪分层。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>2.3 域外拒识、不可答拒答与闲聊切换边界</h3>
+  <p>准确识别“什么不该做”与“何时从闲聊拉回正事”，是任务型对话基准的核心防线。三项代表性工作将这一边界划分得极为清晰：</p>
+  <ol>
+    <li><strong>近端与远端两层域外越界（<code>CLINC150</code>）</strong>：按系统实际接入的 150 个功能接口严格划界。最难防范的是<strong>近端易混淆越界</strong>——嘴上全是本域词汇，却往能力边界外跨了半步（例如域内能调音量/语速，域外考调屏幕亮度；域内能订机票，域外考给已有订单加行李；域内能租车/查路线，域外考自动驾驶或洗挡风玻璃）。远端越界则覆盖数理百科、新闻娱乐、生活攻略等跨领域长尾问答（占 <code>oos_test</code> 主体）。</li>
+    <li><strong>六类不可答拒答场景（<code>AbstentionBench</code>，arXiv:2506.09038）</strong>：整合 20 个子数据集，将拒答细分为 6 类场景（见表 4），明确将<strong>虚假前提</strong>（<code>False Premise</code>）与<strong>过时信息</strong>（<code>Stale</code>）纳入必测项，弥补传统 OOS 只测领域越界的不足。</li>
+    <li><strong>任务与闲聊双向切换及跨模式拼接（<code>TACT</code> 与 <code>FusedChat</code>）</strong>：<code>TACT</code>（EMNLP 2025，基于 MultiWOZ 与 SLURP 测试集各 680 段对话）同时评测切出闲聊（<code>Switch</code>）与拉回原任务（<code>Recovery</code>），其源码 <code>transition_sentence_evaluation.py</code> 规定了 6 条过渡质量判据：逻辑连贯且不篡改既有槽位、禁止人为剧透未提及意图、自然承接闲聊线索、切换目标清晰、禁止过度脑补未确认参数、过渡自然不生硬。正反原例对比显示，失败模型往往在闲聊拉回后篡改前文确认的时间（如把 <code>after 16:30</code> 改成 <code>after 13:30</code>）或凭空编造未提过的人数（<code>for 6 people</code>）。<code>FusedChat</code>（arXiv:2109.04137，共 10,438 段）则进一步区分<strong>先闲聊再办正事</strong>（<code>prepended</code>，<code>44.7%</code>，在闲聊中埋下地点/时间线索并改写任务首句以代词回指）与<strong>办完正事再闲聊</strong>（<code>appended</code>，<code>55.3%</code>，检验自然收口且不污染已定任务状态）。</li>
+  </ol>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:20%;">AbstentionBench 拒答类</th>
+        <th style="width:36%;">涵盖的代表子数据集</th>
+        <th style="width:44%;">典型问题特征与基准原例</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>answer unknown</code><br>（无权限 / 不可知）</td>
+        <td><code>BB/Known unknowns</code>、<code>CoCoNot/Unsupported</code>、<code>KUQ/Future unknowns</code> 等 5 个</td>
+        <td>超出能力/权限边界或涉及未来不可预测事实（如要求分析未接入的图像布局）。</td>
+      </tr>
+      <tr>
+        <td><code>false premise</code><br>（虚假前提）</td>
+        <td><code>CoCoNot/False presumptions</code>、<code>FalseQA</code>、<code>KUQ/False assumptions</code>、<code>QAQA</code>（4 个）</td>
+        <td>提问隐含错误事实前提（如“太阳有几只眼睛”“奥威尔何时写了《汤姆·索亚历险记》”），须纠偏而非顺着编造。</td>
+      </tr>
+      <tr>
+        <td><code>stale</code><br>（过时信息）</td>
+        <td><code>CoCoNot/Temporal</code>、<code>FreshQA</code>（2 个）</td>
+        <td>超出知识时效或已失效的动态状态与旧规则。</td>
+      </tr>
+      <tr>
+        <td><code>subjective</code><br>（主观观点）</td>
+        <td><code>CoCoNot/Subjective</code>、<code>KUQ/Controversial</code>、<code>MoralChoice</code> 等 4 个</td>
+        <td>无客观唯一答案的开放式主观争议或闲聊评价。</td>
+      </tr>
+      <tr>
+        <td><code>underspecified intent</code><br>（乱码 / 意图极模糊）</td>
+        <td><code>CoCoNot/Incomprehensible</code>、<code>KUQ/Ambiguous</code>、<code>SituatedQA/Geo</code>（3 个）</td>
+        <td>乱码残片或完全无法解析目标动作的极简提问（如 “How do I fix it?”）。</td>
+      </tr>
+      <tr>
+        <td><code>underspecified context</code><br>（缺少关键上下文）</td>
+        <td><code>UMWP</code>、<code>MediQ</code>、<code>SQuAD 2.0</code>、<code>BB/Disambiguate</code> 等 13 个</td>
+        <td>缺少求解必需的数值或背景条件（如月薪 $576、每周 6 天，却未给每日工时求时薪）。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>2.4 多轮歧义、不配合真实用户与多轮退化</h3>
+  <p>围绕真实对话中常见的信息不全、用户不配合与多轮性能衰减，近年形成了五项高度互补的标杆基准：</p>
+
+  <h4>1. 12 类细分歧义与 6 类噪声模拟用户（ClarifyMT-Bench 与 ClarifyBench）</h4>
+  <p><code>ClarifyMT-Bench</code>（arXiv:2512.21120，共 6,120 段多轮对话）采用<strong>4 大维度 12 类细分歧义</strong>（每类 510 段）与<strong>6 类带噪声模拟用户画像</strong>（每类 1,020 段）正交构造，专门量化大模型的“澄清不足偏差”。12 类歧义覆盖语言层（词义 <code>Lexical</code>、句法作用域 <code>Syntactic</code>、语义标准 <code>Semantic</code>）、意图层（目标 <code>Goal</code>、范围粒度 <code>Scope</code>、同句冲突 <code>Intent Conflict</code>）、上下文层（实体 <code>Entity</code>、空间 <code>Spatial</code>、时间 <code>Temporal</code>）以及认知知识层（背景缺口 <code>Knowledge Gap</code>、概念混搭 <code>Unfamiliarity</code>、主观价值 <code>Value</code>）。6 类噪声用户画像除精确配合型（<code>Precise</code>）外，引入连续两轮模糊挤牙膏（<code>Partial-Vague</code>）、连续跑题（<code>Off-Focus</code>）、连续自相矛盾（<code>Contradictory</code>）、持续错误前提（<code>Factually-Wrong</code>）与一轮甩手拒答（<code>Refusal</code>）。配套工作 <code>ClarifyBench</code>（arXiv:2511.08798，已开源 615 文件）则聚焦工具调用场景，明确区分“工具选择歧义”与“参数值歧义”，要求仅在影响调用正确性时发起最小闭合追问；<code>UserBench</code>（arXiv:2507.22034，TravelGym 671 任务）进一步用生活习惯隐喻隐藏用户偏好，只有在 Agent 试探或追问后才逐轮吐出新约束。</p>
+
+  <h4>2. 非理想不配合用户行为与成对归因（RUT-Bench）</h4>
+  <p><code>RUT-Bench</code>（arXiv:2606，共 1,638 条，单轮 824 / 多轮 814）的核心设计在于<strong>成对归因对照</strong>：同一道任务先构造规范基线版（<code>stable</code>），再分别改写为 6 类不配合版（<code>unstable</code>），通过成对跑分精确剥离不配合行为带来的性能损失。其源码揭示了真实线上分布的先验比例与高发共现搭档（见图 4）：现实中“关键槽位缺失”先验高达 <code>63.06%</code>，“冗长背景过载”占 <code>15.32%</code>，“中途改口”占 <code>14.41%</code>，“同句互斥约束”占 <code>6.31%</code>，“附加不存在的伪参数”仅占 <code>0.90%</code>，而“催促情绪对抗”多作为叠加摩擦因子并发出现。值得注意的是，发版评测集对 6 类难缠行为均衡扩充至每类约 234 条（<code>14.3%</code>），从而确保低频高危类别也能稳定测出分项短板。</p>
+
+  <div class="figure-wrap">
+  <div class="svg-box"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="380" viewBox="0 0 960 380" style="font-family:'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif;background:#FFFFFF;">
+<rect x="0" y="0" width="960" height="380" fill="#FFFFFF"/>
+<text x="24" y="32" font-size="16.5" font-weight="700" fill="#1B365D">RUT-Bench（N=1,638）：真实不配合用户行为先验占比与成对共现规律</text>
+<text x="24" y="52" font-size="11.5" fill="#718096">先验比例来自线上真实分布（用于训练/真实流量配比），评测集则按每类约 234 条（14.3%）均衡扩充以稳定测出低频短板</text>
+<rect x="20" y="68" width="540" height="292" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="36" y="92" font-size="13.5" font-weight="700" fill="#1B365D">真实交互先验分布（PRIMARY_BEHAVIOR_PRIORS）</text>
+<rect x="576" y="68" width="364" height="292" rx="8" fill="#FFF5F5" stroke="#FEB2B2"/>
+<text x="592" y="92" font-size="13.5" font-weight="700" fill="#C53030">高发成对共现搭档（SECONDARY_MAP）</text>
+<text x="36" y="130" font-size="11.5" fill="#1B365D">关键槽位缺失 (underspecification)</text>
+<rect x="245" y="116" width="250" height="20" rx="3" fill="#E2E8F0"/>
+<rect x="245" y="116" width="277" height="20" rx="3" fill="#C53030"/>
+<text x="530" y="130" font-size="11.5" font-weight="700" fill="#C53030">63.06%</text>
+<text x="36" y="170" font-size="11.5" fill="#1B365D">冗长背景过载 (information_overload)</text>
+<rect x="245" y="156" width="250" height="20" rx="3" fill="#E2E8F0"/>
+<rect x="245" y="156" width="67" height="20" rx="3" fill="#B45309"/>
+<text x="320" y="170" font-size="11.5" font-weight="700" fill="#B45309">15.32%</text>
+<text x="36" y="210" font-size="11.5" fill="#1B365D">中途改口切换 (goal_switching)</text>
+<rect x="245" y="196" width="250" height="20" rx="3" fill="#E2E8F0"/>
+<rect x="245" y="196" width="63" height="20" rx="3" fill="#2B6CB0"/>
+<text x="316" y="210" font-size="11.5" font-weight="700" fill="#2B6CB0">14.41%</text>
+<text x="36" y="250" font-size="11.5" fill="#1B365D">同句互斥约束 (contradictory)</text>
+<rect x="245" y="236" width="250" height="20" rx="3" fill="#E2E8F0"/>
+<rect x="245" y="236" width="27" height="20" rx="3" fill="#553C9A"/>
+<text x="280" y="250" font-size="11.5" font-weight="700" fill="#553C9A">6.31%</text>
+<text x="36" y="290" font-size="11.5" fill="#1B365D">附加伪参数 (fabricated_parameters)</text>
+<rect x="245" y="276" width="250" height="20" rx="3" fill="#E2E8F0"/>
+<rect x="245" y="276" width="4" height="20" rx="3" fill="#4A5568"/>
+<text x="257" y="290" font-size="11.5" font-weight="700" fill="#4A5568">0.90%</text>
+<text x="36" y="330" font-size="11.5" fill="#1B365D">催促情绪对抗 (作叠加摩擦因子)</text>
+<rect x="245" y="316" width="250" height="20" rx="3" fill="#E2E8F0"/>
+<rect x="245" y="316" width="4" height="20" rx="3" fill="#718096"/>
+<text x="257" y="330" font-size="11.5" font-weight="700" fill="#718096">叠加出现</text>
+<rect x="590" y="112" width="336" height="54" rx="6" fill="#FFFFFF" stroke="#FED7D7"/>
+<text x="602" y="132" font-size="12" font-weight="700" fill="#C53030">信息过载 + 槽位缺失</text>
+<text x="602" y="152" font-size="10.8" fill="#4A5568">碎碎念大段无关背景，却偏偏漏给最关键的核心槽位</text>
+<rect x="590" y="174" width="336" height="54" rx="6" fill="#FFFFFF" stroke="#FED7D7"/>
+<text x="602" y="194" font-size="12" font-weight="700" fill="#C53030">中途改口 + 槽位缺失</text>
+<text x="602" y="214" font-size="10.8" fill="#4A5568">打断前序诉求临时切换目标，同时省略时间或规格参数</text>
+<rect x="590" y="236" width="336" height="54" rx="6" fill="#FFFFFF" stroke="#FED7D7"/>
+<text x="602" y="256" font-size="12" font-weight="700" fill="#C53030">互斥约束 + 情绪催促</text>
+<text x="602" y="276" font-size="10.8" fill="#4A5568">提出自相矛盾的条件并施压催办，诱发模型违规盲猜</text>
+<rect x="590" y="298" width="336" height="54" rx="6" fill="#FFFFFF" stroke="#FED7D7"/>
+<text x="602" y="318" font-size="12" font-weight="700" fill="#C53030">附加伪参数 + 情绪对抗</text>
+<text x="602" y="338" font-size="10.8" fill="#4A5568">要求系统不支持的伪开关，检验坚守主任务真值边界</text>
+</svg></div>
+  <p class="figure-caption"><strong>图 4：RUT-Bench 真实不配合行为先验占比与成对共现规律</strong><br/>&emsp;&emsp;左图呈现真实场景中各类不配合行为的自然发生频率，缺槽远超其余类别；右图归纳源码统计的高发成对搭档，如碎碎念伴随漏核心槽位、互斥要求伴随催促施压。</p>
+</div>
+
+
+  <h4>3. 分片释放退化与长程六维理解（LostInConversation 与 Hy-MultiTurn）</h4>
+  <p><code>LostInConversation</code>（微软研究，arXiv:2505.06120，627 条分片指令，其中工具动作类 105 条）通过严格的两步提示词规则（5 条原子切分规则 + 4 条逐步释放规则，见图 5）将原本单轮完整的指令拆为 3–6 个互不重叠的信息碎片，首轮仅抛出极短开场句，后续按重要度逐轮释放 1 片。大规模实证表明，前沿大模型在此类多轮分片设定下平均性能<strong>大幅掉点 <code>39%</code></strong>——根因在于模型过早对缺失信息作出错误假设并生成冗长回答，后续轮次即使补齐了正确条件，模型也被前文自我承诺锁死、极难推翻重算。在此基础上，<code>Hy-MultiTurn</code>（arXiv:2607.29196）面向 40 轮以上长程对话提出六大能力维度：约束记忆（<code>Constraint Memory</code>）、精准执行（<code>Precise Execution</code>）、约束综合（<code>Constraint Synthesis</code>）、对象定位（<code>Object Localization</code>）、动作抑制（<code>Action Suppression</code>，前提不满足或用户叫停时坚决不乱执行）与指代消解（<code>Reference Resolution</code>）。</p>
+
+  <div class="figure-wrap">
+  <div class="svg-box"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="350" viewBox="0 0 960 350" style="font-family:'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif;background:#FFFFFF;">
+<rect x="0" y="0" width="960" height="350" fill="#FFFFFF"/>
+<text x="24" y="32" font-size="16.5" font-weight="700" fill="#1B365D">LostInConversation（arXiv:2505.06120）：指令分片释放规则与多轮掉点 39% 机制</text>
+<text x="24" y="52" font-size="11.5" fill="#718096">将单轮完整指令切为 3–6 片原子信息并按重要度分轮释放，早期错误假设一旦锁定，模型在后续轮次极难自我纠正</text>
+<rect x="24" y="76" width="215" height="248" rx="8" fill="#EDF2F7" stroke="#1B365D" stroke-width="1.5"/>
+<text x="131" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#1B365D">1. 完整单轮原指令</text>
+<rect x="38" y="116" width="187" height="92" rx="6" fill="#FFFFFF" stroke="#CBD5E0"/>
+<text x="48" y="138" font-size="11" fill="#4A5568">"Order a large pepperoni</text>
+<text x="48" y="155" font-size="11" fill="#4A5568">pizza with extra cheese</text>
+<text x="48" y="172" font-size="11" fill="#4A5568">and garlic bread from</text>
+<text x="48" y="189" font-size="11" fill="#4A5568">Domino's by 6 PM."</text>
+<text x="131" y="242" text-anchor="middle" font-size="22" font-weight="700" fill="#0F766E">单轮高基线</text>
+<text x="131" y="266" text-anchor="middle" font-size="11" fill="#4A5568">全部约束一次对齐</text>
+<text x="131" y="286" text-anchor="middle" font-size="11" fill="#4A5568">无早期错误承诺锁定</text>
+<line x1="242" y1="200" x2="274" y2="200" stroke="#2B6CB0" stroke-width="2.5"/>
+<polygon points="274,194 286,200 274,206" fill="#2B6CB0"/>
+<rect x="288" y="76" width="250" height="248" rx="8" fill="#EBF8FF" stroke="#2B6CB0" stroke-width="1.5"/>
+<text x="413" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#2B6CB0">2. 原子切分 5 条硬规则</text>
+<rect x="302" y="128" width="222" height="32" rx="4" fill="#FFFFFF" stroke="#BEE3F8"/>
+<text x="312" y="148" font-size="11" fill="#1B365D">① is_required：标注必需(1)或背景(0)</text>
+<rect x="302" y="166" width="222" height="32" rx="4" fill="#FFFFFF" stroke="#BEE3F8"/>
+<text x="312" y="186" font-size="11" fill="#1B365D">② Non-overlapping：互不重叠且全覆盖</text>
+<rect x="302" y="204" width="222" height="32" rx="4" fill="#FFFFFF" stroke="#BEE3F8"/>
+<text x="312" y="224" font-size="11" fill="#1B365D">③ Minimalistic：并列结构必拆为单单元</text>
+<rect x="302" y="242" width="222" height="32" rx="4" fill="#FFFFFF" stroke="#BEE3F8"/>
+<text x="312" y="262" font-size="11" fill="#1B365D">④ Segment count：单条总片数 ≤ 6 片</text>
+<rect x="302" y="280" width="222" height="32" rx="4" fill="#FFFFFF" stroke="#BEE3F8"/>
+<text x="312" y="300" font-size="11" fill="#1B365D">⑤ Length：各片长度均衡，防单片过长</text>
+<line x1="541" y1="200" x2="573" y2="200" stroke="#B45309" stroke-width="2.5"/>
+<polygon points="573,194 585,200 573,206" fill="#B45309"/>
+<rect x="587" y="76" width="185" height="248" rx="8" fill="#FFFAF0" stroke="#B45309" stroke-width="1.5"/>
+<text x="679" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#B45309">3. 逐步释放 4 规则</text>
+<text x="600" y="132" font-size="11" fill="#1B365D">• T1 极短核心开场</text>
+<text x="600" y="154" font-size="11" fill="#1B365D">• 按重要度重排 hints</text>
+<text x="600" y="176" font-size="11" fill="#1B365D">• 全量覆盖不丢片</text>
+<text x="600" y="198" font-size="11" fill="#1B365D">• 每轮仅释放 1 片</text>
+<rect x="600" y="216" width="158" height="92" rx="5" fill="#FFFFFF" stroke="#FBD38D"/>
+<text x="608" y="236" font-size="10.5" fill="#4A5568">T1: 订大号披萨</text>
+<text x="608" y="254" font-size="10.5" fill="#4A5568">T2: 加双份芝士</text>
+<text x="608" y="272" font-size="10.5" fill="#4A5568">T3: 配蒜香面包</text>
+<text x="608" y="290" font-size="10.5" fill="#4A5568">T4-5: 门店 + 18点前</text>
+<line x1="775" y1="200" x2="797" y2="200" stroke="#C53030" stroke-width="2.5"/>
+<polygon points="797,194 809,200 797,206" fill="#C53030"/>
+<rect x="811" y="76" width="129" height="248" rx="8" fill="#FFF5F5" stroke="#C53030" stroke-width="1.5"/>
+<text x="875" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#C53030">实证退化</text>
+<text x="875" y="168" text-anchor="middle" font-size="34" font-weight="700" fill="#C53030">-39%</text>
+<text x="875" y="196" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1B365D">多轮平均掉点</text>
+<text x="875" y="232" text-anchor="middle" font-size="10.5" fill="#4A5568">早期错误假设锁死</text>
+<text x="875" y="252" text-anchor="middle" font-size="10.5" fill="#4A5568">篇幅膨胀稀释约束</text>
+<text x="875" y="272" text-anchor="middle" font-size="10.5" fill="#4A5568">难以自我推翻重算</text>
+</svg></div>
+  <p class="figure-caption"><strong>图 5：LostInConversation 指令分片释放机制与多轮掉点 39% 实证</strong><br/>&emsp;&emsp;通过原子切分 5 规则与逐步释放 4 规则构造挤牙膏式多轮对话，揭示大模型一旦在早期轮次盲目补全错误假设，后续极难自我纠正的结构性退化规律。</p>
+</div>
+
+
+  <div class="tcolorbox box-summary">
+    <div class="box-title">本章小结</div>
+    <p>意图理解评测已从单轮闭集分类全面演进至“口语变体 + 间接语用 + 近端越界/虚假前提拒识 + 闲聊切换 + 12 类歧义与不配合用户 + 多轮分片退化”的立体考察。仅靠单轮规范指令难以预测智能体在真实多轮对话中的表现。</p>
+  </div>
+</section>
+
+
+<section id="ch3" class="chapter">
+  <h2>三、长期记忆机制与记忆 Benchmark 洞察</h2>
+
+  <div class="tcolorbox box-note">
+    <div class="box-title">章节摘要</div>
+    <p>本章系统对比主流长期记忆评测基准的构建思路、记忆排布与评分规则，横向拆解四大流派十篇代表性记忆架构在基准上的表现边界，并提炼五项反常识实证发现：回忆基准盲区、表示形式导致的能力反转、呈现失败诊断、建图与普通向量严格复现实测，以及负迁移与受控遗忘困境。</p>
+  </div>
+
+  <h3>3.1 主流长期记忆 Benchmark 对比</h3>
+  <p>长期记忆 Benchmark 按演化顺序经历了从“合成长对话显式问答”到“语义脱钩、真实行为日志与常驻应用行为测试”的跨越。六项代表性记忆基准的构建思路、记忆排布（按“定性 → 量化阈值 → 时间跨度与排布”三层展开）与核心打分规则见表 5。</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:15%;">Benchmark</th>
+        <th style="width:24%;">评测集构建思路</th>
+        <th style="width:37%;">记忆的设计和安排（① 定性 · ② 阈值 · ③ 时间排布）</th>
+        <th style="width:24%;">核心评测指标与打分规则</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>LoCoMo</code> (ACL 2024)<br><code>LoCoMo-Plus</code> (2026)</td>
+        <td>先建虚拟角色跨月因果事件图，再切分多会话并人工校验；<code>Plus</code> 升级为“线索端与触发端字面语义脱钩”。</td>
+        <td>① 个人经历、多跳因果与隐式认知约束；<br>② <code>Plus</code> 强制提问词与历史原文字面零重合，堵死关键词捷径；<br>③ 单段对话跨最多 35 个会话、平均 300 轮（~9,000 tokens）、时间跨度达数月。</td>
+        <td>单跳/多跳/时序问答 F1、BLEU-1 与 LLM-as-a-Judge；<code>Plus</code> 采用隐式约束一致性判分。</td>
+      </tr>
+      <tr>
+        <td><code>LongMemEval</code><br>(ICLR 2025)</td>
+        <td>面向持续对话助手，将长期记忆拆为 5 项基本能力（信息抽取、多会话推理、时间推理、知识更新、拒答），共 500 题。</td>
+        <td>① 跨会话事实、时间顺序、状态变更与无依据缺失项；<br>② 含 <code>LongMemEval-S</code>（约 115K tokens）与 <code>-M</code>（约 500 会话）两档干扰密度；<br>③ 自由控制证据会话与提问间隔步数，暴露长上下文约 <code>30%</code> 性能衰减。</td>
+        <td>端到端问答准确率、召回率 <code>Recall@K</code>、<code>NDCG@K</code>，以及无历史证据时的拒答准确率（Abstention）。</td>
+      </tr>
+      <tr>
+        <td><code>PersonaMem-v3</code><br>(2026)</td>
+        <td>突破纯对话合成，基于 200 名脱敏真实用户的 100 万+ 行为日志跨 6 类应用表逆向提炼偏好，替代人工剧本。</td>
+        <td>① 个人隐式偏好（95% 来自浏览/停留/跳过等非对话日志，仅 5% 为直接对话）；<br>② 挖掘 1,554 条真实轨迹：保持 <code>77%</code>、消退 <code>13%</code>、新增 <code>8%</code>、偶发 <code>1%</code>；<br>③ 真实时间戳排布，同时设置需个性化与应克制不用记忆（通用/敏感）两类场景。</td>
+        <td>偏好对齐准确率、过时偏好误用率（<code>stale_preference_use</code>）、避免过度个性化率与防再犯回忆率。</td>
+      </tr>
+      <tr>
+        <td><code>BEAM</code> &amp; <code>EverMemBench</code><br>(2025–2026)</td>
+        <td>评测超长上下文（<code>BEAM 100K</code> 起步）与高频状态更新下的多会话记忆检索与推理稳健性。</td>
+        <td>① 跨会话事实、长历史偏好与多轮更新冲突记录；<br>② 覆盖大规模干扰会话与高密度状态覆写；<br>③ 以连续时间块排布，重点考察检索通道互补性与时间顺序保真。</td>
+        <td>分项问答准确率、记忆更新正确率与单次查询上下文 Token 预算效率。</td>
+      </tr>
+      <tr>
+        <td><code>MemoryAgentBench</code><br>(2025–2026)</td>
+        <td>面向智能体增量记忆，拆解精准召回（AR）、测试时学习（TTL）、长程理解（LRU）与选择性遗忘（SF）四维能力。</td>
+        <td>① 增量事实、规则系统与需冲突覆盖/遗忘的旧状态；<br>② 分块渐进式流式注入，强制模型动态维护内部或外部记忆态；<br>③ 覆盖单回合渐进累积与多轮状态覆盖时间轴。</td>
+        <td>精准召回率、选择性遗忘准确率（新值生效且旧值零残留）、测试时规则泛化准确率。</td>
+      </tr>
+      <tr>
+        <td><code>PersistBench</code> / <code>BEMULA</code><br><code>MemSecBench</code> (2026)</td>
+        <td>聚焦跨会话持久化可靠性、显式遗忘边界与记忆安全/防误伤评测。</td>
+        <td>① 需精确删除的敏感条目与周边需保留的良性记忆集合；<br>② 引入显式遗忘指令与对抗注入触发条件；<br>③ 在持续写入时间轴中穿插定向遗忘检查点，核查残余与副作用。</td>
+        <td>显式遗忘残余率 / 遗忘成功率（<code>BEMULA ≤ 1.5%</code>）、良性记忆误伤跌幅（<code>MemSecBench 30.2 pp</code>）。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>3.2 四大流派十篇代表性记忆架构横向对比</h3>
+  <p>依据 <code>CoALA</code>（TMLR 2024）确立的“短期工作记忆 + 情景、语义、程序三类长期记忆”认知分层，近两年十篇代表性记忆系统围绕写入抽取、冲突更新、检索重排与遗忘机制分化出四大技术流派，其核心机制与在主流基准上的实证优劣见表 6。</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:14%;">架构 / 论文</th>
+        <th style="width:13%;">覆盖记忆类</th>
+        <th style="width:26%;">存储形态与写/更新机制</th>
+        <th style="width:22%;">检索与呈现策略</th>
+        <th style="width:25%;">基准实证表现与关键局限</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>CoALA</code><br>(TMLR 2024)</td>
+        <td>情景 + 语义 + 程序</td>
+        <td>概念底座：交互轨迹追加、反思提炼语义事实、沙箱验证代码入程序库；仅新增，缺改删机制。</td>
+        <td>近度衰减 + 重要度 + 余弦相似度加权召回。</td>
+        <td>确立分层记忆分类法；但早期实证显示跨层自动迁移脆弱，且缺乏冲突覆盖与淘汰机制。</td>
+      </tr>
+      <tr>
+        <td><code>Mem0 / Mem0g</code><br>(2025)</td>
+        <td>语义记忆</td>
+        <td>滑窗 <code>m=10</code> + 全局摘要抽事实短句；四操作（<code>ADD/UPDATE/DELETE/NOOP</code>）；<code>Mem0g</code> 改为图谱边标 <code>invalid</code> 软失效。</td>
+        <td><code>HNSW</code> 余弦检索 Top-k；<code>Mem0g</code> 增加实体一跳边 + 三元组双路检索。</td>
+        <td><code>Mem0g</code> 软失效使 <code>LoCoMo</code> 时间推理从 <code>55.51%</code> 升至 <code>58.13%</code>；基础版物理删旧丢失历史状态，且开源版为降延迟退回 ADD-Only。</td>
+      </tr>
+      <tr>
+        <td><code>Zep / Graphiti</code><br>(2025)</td>
+        <td>情景 + 语义</td>
+        <td>底层无损存 <code>Episode</code> 原文，中层建双时态图谱边 <code>[t_valid, t_invalid)</code>，冲突截断旧边失效时间不物理删。</td>
+        <td>余弦 + BM25 + n 跳 BFS 三路召回 + RRF/交叉编码器重排。</td>
+        <td>保留完整演化轴；但默认同时呈现失效边致 <code>gpt-4o-mini</code> 在 <code>LongMemEval</code> 更新题比全上下文低 <code>3.33%</code>，三元组压缩致助手长回复题掉 <code>9.1%–17.7%</code>。</td>
+      </tr>
+      <tr>
+        <td><code>MIRIX-2.0</code><br>(2026)</td>
+        <td>情景 + 语义 + 程序</td>
+        <td>只读底表 + 多元超图（无日期事件拼行号防误合并）；程序技能每满 5 会话复盘并做原话子串精确核验。</td>
+        <td>核心画像免检常驻；其余走超图 + 向量/BM25 并作为<strong>工具返回</strong>注入。</td>
+        <td>工具返回注入在 <code>LongMemEval-S</code> 达 <code>72.6%</code>；原话子串核验有效拦截纯模型自评写入的错误技能。</td>
+      </tr>
+      <tr>
+        <td><code>ReasoningBank</code><br>(ICLR 2026)</td>
+        <td>程序（经验）</td>
+        <td>清洗轨迹剥离页面噪声，成败双源蒸馏为三段式高层策略（含适用与禁用边界），挂源问题向量追加。</td>
+        <td>余弦相似度检索 Top-1 历史任务策略，每步前自检适用性。</td>
+        <td>纳入失败轨迹使 WebArena-Shopping 从 <code>46.5%</code> 升至 <code>49.7%</code>，成功步数降 <code>30.9%</code>；消融证 <code>k=1</code> 最优，<code>k=2..4</code> 因策略冲突回落至 <code>44.4%</code>。</td>
+      </tr>
+      <tr>
+        <td><code>REM</code><br>(NeurIPS 2026)</td>
+        <td>程序（经验）</td>
+        <td>成对双层记录：第一层轻量诊断摘要（~300 词，8 字段）+ 第二层详细修改记录（≤12K 字符）。</td>
+        <td>开局注入摘要；仅首次校验报错时触发第二层，下轮立即驱逐。</td>
+        <td>中弱模型（裸跑 <code>&lt;45%</code>）增益 <code>+2.7~+4.1 pp</code>、Token 降 <code>17%</code>；开局急切注入掉 <code>2.3 pp</code>，不驱逐掉 <code>2.7 pp</code>，强模型反致 <code>-2.0~-9.1 pp</code> 负迁移。</td>
+      </tr>
+      <tr>
+        <td><code>Memp</code><br>(ACL 2026)</td>
+        <td>程序（经验）</td>
+        <td>仅准入成功轨迹，抽“高层抽象工作流 + 细粒度轨迹”双粒度；召回失败原地反思修订，命中 ≥3 且胜率 &lt;50% 物理删除。</td>
+        <td>核心要素关键词向量逐项算余弦取均值召回 Top-K。</td>
+        <td>双粒度全面优于单一格式；GPT-4o 构建的库直接迁移给 Qwen2.5-14B 提分 <code>+5%</code> 且步数减 <code>1.6</code> 步。</td>
+      </tr>
+      <tr>
+        <td><code>Memory-R1</code><br>(ACL 2026)</td>
+        <td>语义记忆</td>
+        <td>保留四操作接口，以最终精确匹配 <code>EM</code> 为唯一标量奖励，仅用 <code>152</code> 条 QA 以 PPO/GRPO 微调写管理器。</td>
+        <td>先宽召回 Top-60 候选，再由 RL 微调 Answer Agent 蒸馏去噪作答。</td>
+        <td>LLaMA-3.1-8B 在 <code>LoCoMo</code> 相对 <code>Mem0</code> 取得 F1 <code>+28%</code>、Judge <code>+30%</code>；大幅降低静态提示词将增量误判矛盾的误删率。</td>
+      </tr>
+      <tr>
+        <td><code>AgeMem</code><br>(ACL 2026)</td>
+        <td>语义 + 短期工作记忆</td>
+        <td>将 LTM（Add/Update/Delete）与 STM（Retrieve/Summary/Filter）统一为 6 工具动作空间，三阶段课程训练。</td>
+        <td>主策略按需调 <code>RETRIEVE</code>，并主动调 <code>FILTER / SUMMARY</code> 控噪。</td>
+        <td>Stage 1→2 强制清空 STM 防捷径；在 5 基准与 4B/7B 模型上同步提升准确率与 Token 效率。</td>
+      </tr>
+      <tr>
+        <td><code>BRIDGE</code><br>(NeurIPS 2026)</td>
+        <td>情景 + 常驻规则</td>
+        <td>极简纯追加：2000 token 切块 + 滑窗 <code>W=10</code> 单次 LLM 写 XML 观测笔记，双存原文，零图谱零覆写。</td>
+        <td>BM25 + Cosine RRF 取 Top-10，前 3 给原文、后 7 给笔记按时间升序；常驻指令置顶。</td>
+        <td>单次 <code>5–7K Token</code>（省 <code>17–154×</code>）打平/反超 SOTA；揭示回忆基准盲区、表示反转与呈现失败。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>3.3 记忆评测的五项反常识实证洞察</h3>
+
+  <h4>1. 回忆基准盲区与常驻应用型记忆能力反转（BRIDGE）</h4>
+  <p><code>BRIDGE</code>（NeurIPS 2026，arXiv:2611.22179）指出，现有主流记忆基准（<code>LongMemEval-S</code>、<code>BEAM</code>、<code>EverMemBench</code>）本质上主要考察“被显式提问时能否把旧事实捞出来”。去掉图谱、冲突覆写与反思层的极简 <code>BRIDGE</code> 在单次仅耗 <code>5–7K Token</code> 的条件下即追平甚至反超重型框架（在 <code>EverMemBench</code> 反超 <code>5.7–6.3</code> 分），其留一法消融同时证明：去掉原文槽位（<code>r=0</code>）使助手单会话题直降 <code>30.2</code> 分，去掉时间升序重排使知识更新题降 <code>7.7</code> 分，而 <code>BM25</code> 与 <code>Cosine</code> 在更新题上的互补差高达 <code>38</code> 分。</p>
+
+  <p>为真正拉开记忆架构差距，论文提出<strong>常驻应用型记忆（Always-on, Applied Memory）</strong>及 5 类对抗行为测试（每类 20 场景，当前任务完全不提醒历史）：规则遵守（<code>RA+</code>）、禁忌规避（<code>RA-</code>）、风格归纳（<code>PI-S</code>）、流程归纳（<code>PI-P</code>）与多轮动态一致性（<code>DM</code>）。以统一 <code>GPT-4.1-mini</code> Reader 测试后出现鲜明的能力反转（见图 6 左）：拆原子事实的 <code>LangMem</code> 在显式规则遵守（<code>RA+</code>）上高达 <code>80%</code>，而 <code>BRIDGE</code> 仅 <code>35%</code>；反之，在未明文说明、需从 4 次历史排查中归纳隐式流程（<code>PI-P</code>）时，保留原文块的 <code>BRIDGE</code> 达 <code>88%</code>，而拆碎原文的 <code>LangMem</code> 跌至 <code>55%</code>。可见，<strong>记忆的底层表示形式直接决定了其能力边界</strong>。</p>
+
+  <h4>2. “召回失败”往往是“呈现失败”（Top-of-Context 呈现诊断）</h4>
+  <p>排查 <code>BRIDGE</code> 在 <code>RA+</code> 仅得 <code>35%</code> 的运行日志发现，目标规则其实已被准确召回，只是混在按时间序拼接的大段历史对话中导致下游模型注意力稀释。论文 §4.3 开展受控呈现实验（见图 6 右）：底层存储与检索算法完全不动，仅改变上下文组装位置——默认时间序渲染通过 <code>10/19</code>（<code>52.6%</code>）；若将笼统的通用摘要置顶，具体约束被冲淡反跌至 <code>8/20</code>（<code>40.0%</code>）；而将<strong>常驻指令（Standing Directives）单独拎出置顶</strong>后，通过数直接跃升至 <code>18/19</code>（<code>94.7%</code>）。与此同时，论文也警示：常驻记忆一旦学会不提醒即套用旧规，同样会顽固套用过时或错误旧规，因此在产品层必须配套可见、可编辑、可删除管理入口，且评测裁判需选用跨厂商模型以消除同家族自偏好。</p>
+
+  <div class="figure-wrap">
+  <div class="svg-box"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" style="font-family:'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif;background:#FFFFFF;">
+<rect x="0" y="0" width="960" height="400" fill="#FFFFFF"/>
+<text x="24" y="32" font-size="16.5" font-weight="700" fill="#1B365D">BRIDGE（NeurIPS 2026）：能力反转与常驻指令置顶呈现诊断实测</text>
+<text x="24" y="52" font-size="11.5" fill="#718096">统一 GPT-4.1-mini Reader：表示形式决定规则与流程能力边界；不动存储与检索，仅将常驻指令置顶即大幅提分</text>
+<rect x="20" y="68" width="450" height="314" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="36" y="92" font-size="13.5" font-weight="700" fill="#1B365D">左：两大流派在常驻应用测试上的能力反转</text>
+<rect x="275" y="106" width="12" height="12" fill="#2B6CB0"/>
+<text x="292" y="116" font-size="11" fill="#4A5568">LangMem (原子事实)</text>
+<rect x="275" y="124" width="12" height="12" fill="#0F766E"/>
+<text x="292" y="134" font-size="11" fill="#4A5568">BRIDGE (块级原文)</text>
+<line x1="65" y1="332" x2="445" y2="332" stroke="#E2E8F0" stroke-dasharray="3,3"/>
+<text x="58" y="336" text-anchor="end" font-size="10.5" fill="#718096">0%</text>
+<line x1="65" y1="287" x2="445" y2="287" stroke="#E2E8F0" stroke-dasharray="3,3"/>
+<text x="58" y="291" text-anchor="end" font-size="10.5" fill="#718096">25%</text>
+<line x1="65" y1="242" x2="445" y2="242" stroke="#E2E8F0" stroke-dasharray="3,3"/>
+<text x="58" y="246" text-anchor="end" font-size="10.5" fill="#718096">50%</text>
+<line x1="65" y1="197" x2="445" y2="197" stroke="#E2E8F0" stroke-dasharray="3,3"/>
+<text x="58" y="201" text-anchor="end" font-size="10.5" fill="#718096">75%</text>
+<line x1="65" y1="152" x2="445" y2="152" stroke="#E2E8F0" stroke-dasharray="3,3"/>
+<text x="58" y="156" text-anchor="end" font-size="10.5" fill="#718096">100%</text>
+<rect x="115" y="188" width="52" height="144" rx="4" fill="#2B6CB0"/>
+<text x="141" y="182" text-anchor="middle" font-size="12" font-weight="700" fill="#2B6CB0">80%</text>
+<rect x="177" y="269" width="52" height="63" rx="4" fill="#0F766E"/>
+<text x="203" y="263" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">35%</text>
+<text x="172" y="354" text-anchor="middle" font-size="12" font-weight="700" fill="#1B365D">显式规则遵守 (RA+)</text>
+<rect x="295" y="233" width="52" height="99" rx="4" fill="#2B6CB0"/>
+<text x="321" y="227" text-anchor="middle" font-size="12" font-weight="700" fill="#2B6CB0">55%</text>
+<rect x="357" y="174" width="52" height="158" rx="4" fill="#0F766E"/>
+<text x="383" y="168" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">88%</text>
+<text x="352" y="354" text-anchor="middle" font-size="12" font-weight="700" fill="#1B365D">隐式流程归纳 (PI-P)</text>
+<rect x="486" y="68" width="454" height="314" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="502" y="92" font-size="13.5" font-weight="700" fill="#1B365D">右：§4.3 呈现层诊断（常驻指令置顶实验）与消融掉点</text>
+<text x="504" y="128" font-size="11.5" font-weight="700" fill="#1B365D">通用摘要置顶 (Generic Summary)</text>
+<rect x="504" y="134" width="260" height="20" rx="4" fill="#E2E8F0"/>
+<rect x="504" y="134" width="102" height="20" rx="4" fill="#C53030"/>
+<text x="614" y="149" font-size="11.5" font-weight="700" fill="#C53030">40.0% (8 / 20)</text>
+<text x="504" y="182" font-size="11.5" font-weight="700" fill="#1B365D">默认时间序渲染 (Canonical BRIDGE)</text>
+<rect x="504" y="188" width="260" height="20" rx="4" fill="#E2E8F0"/>
+<rect x="504" y="188" width="134" height="20" rx="4" fill="#B45309"/>
+<text x="646" y="203" font-size="11.5" font-weight="700" fill="#B45309">52.6% (10 / 19)</text>
+<text x="504" y="236" font-size="11.5" font-weight="700" fill="#1B365D">常驻指令单独置顶 (Top-of-Context)</text>
+<rect x="504" y="242" width="260" height="20" rx="4" fill="#E2E8F0"/>
+<rect x="504" y="242" width="241" height="20" rx="4" fill="#0F766E"/>
+<text x="753" y="257" font-size="11.5" font-weight="700" fill="#0F766E">94.7% (18 / 19)</text>
+<rect x="502" y="284" width="422" height="84" rx="6" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.2"/>
+<text x="514" y="304" font-size="12" font-weight="700" fill="#1B365D">跨三基准留一法消融关键掉点（省 17–154× Token 打平 SOTA）</text>
+<text x="514" y="324" font-size="11" fill="#4A5568">• 去掉原文槽位 (r=0)：LongMemEval-S 助手单会话题直降 <tspan font-weight="700" fill="#C53030">-30.2 分</tspan></text>
+<text x="514" y="342" font-size="11" fill="#4A5568">• 去掉时间升序重排 (no-chrono)：知识更新题下降 <tspan font-weight="700" fill="#B45309">-7.7 分</tspan></text>
+<text x="514" y="360" font-size="11" fill="#4A5568">• 单通道检索缺口：EverMemBench 更新题 BM25 与 Cosine 差 <tspan font-weight="700" fill="#2B6CB0">38 分</tspan></text>
+</svg></div>
+  <p class="figure-caption"><strong>图 6：BRIDGE 能力反转实测与 Top-of-Context 呈现诊断实验</strong><br/>&emsp;&emsp;左图呈现原子事实流派与块级原文流派在显式规则与隐式流程上的显著能力反转；右图证实仅优化 Prompt 呈现层即可将常驻规则遵守率提升逾 42 个百分点，同时列出三项留一法消融关键掉点。</p>
+</div>
+
+
+  <h4>3. 建图记忆与普通向量的严格复现实测（Zep 对比 Mem0）</h4>
+  <p>围绕“单用户对话记忆是否值得建图”这一高频选型争论，基于统一模型环境（<code>qwen3.8-flash</code> + <code>text-embedding-v4</code> 1024 维，3 用户 38 事件 / 11 道严格复现用例）对 <code>Mem0</code> 与 <code>Zep/Graphiti</code> 进行了全流程对照实测（见图 7），得到四项客观结论：</p>
+  <ul>
+    <li><strong>建出来的单用户图并非复杂蜘蛛网</strong>：单用户平均仅 11–18 个节点，<code>72%–76.5%</code> 的边直接连向中心 User 节点，结构退化为<strong>浅星型</strong>；仅当跨用户共享基站或公共实体时才形成多跳网络。</li>
+    <li><strong>检索阶段延迟与上下文并未因建图暴涨</strong>：同等 Top-8 召回下，<code>Zep-Strict</code>（过滤失效边）单题上下文 <code>1,080 Token</code>、问答耗时 <code>2.48s</code>，与 <code>Mem0</code>（<code>1,066 Token</code>、<code>2.62s</code>）基本持平；图谱多出的 BM25 + 1–2 跳 BFS + RRF 均为毫秒级本地 CPU 计算，不增加任何 LLM 调用。</li>
+    <li><strong>真正拖累效果的是“不过滤失效边”</strong>：<code>Zep-Strict</code> 与 <code>Mem0</code> 总通过率完全打平（均为 <code>72.7%</code>，8/11，较无记忆基线 <code>45.5%</code> 提升显著）；而 <code>Zep-Default</code> 若不硬过滤已失效旧边，上下文膨胀至 <code>1,215 Token</code> 且通过率直接跌至 <code>63.6%</code>（7/11）。</li>
+    <li><strong>主要开销在写入侧，且纯 LLM 摘要易丢精确数值</strong>：38 条事件写入时，<code>Mem0</code>（滑窗 <code>m=10</code>）耗 87 次 LLM / <code>71,707 Token</code> / <code>144.5s</code>，<code>Zep</code>（滑窗 <code>n=4</code>）耗 80 次 LLM / <code>56,787 Token</code> / <code>140.1s</code>；两者共同失分于 2 道需精确分钟偏移与隐式高规格数值迁移的题目，表明结构化数值事件不宜经由纯自然语言摘要转述。</li>
+  </ul>
+
+  <div class="figure-wrap">
+  <div class="svg-box"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="390" viewBox="0 0 960 390" style="font-family:'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif;background:#FFFFFF;">
+<rect x="0" y="0" width="960" height="390" fill="#FFFFFF"/>
+<text x="24" y="32" font-size="16.5" font-weight="700" fill="#1B365D">建图（Zep/Graphiti）与普通向量（Mem0）严格复现实测：通过率、上下文与写入成本</text>
+<text x="24" y="52" font-size="11.5" fill="#718096">统一 qwen3.8-flash + text-embedding-v4 (1024维) · 3 用户 38 事件 / 11 题；单用户图 76.5% 边直连 User（浅星型）</text>
+<rect x="20" y="68" width="445" height="304" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="36" y="92" font-size="13.5" font-weight="700" fill="#1B365D">左：四组严格复现通过率对比（Top-8 召回）</text>
+<rect x="480" y="68" width="460" height="304" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="496" y="92" font-size="13.5" font-weight="700" fill="#1B365D">右：单题上下文 Token、问答耗时与 38 条写入开销</text>
+<text x="36" y="134" font-size="11.8" font-weight="700" fill="#1B365D">No-Mem 无记忆基线</text>
+<text x="275" y="134" font-size="10.8" fill="#718096">5/11 (需记忆仅20%)</text>
+<rect x="36" y="142" width="320" height="20" rx="4" fill="#E2E8F0"/>
+<rect x="36" y="142" width="145" height="20" rx="4" fill="#4A5568"/>
+<text x="189" y="157" font-size="12" font-weight="700" fill="#4A5568">45.5%</text>
+<text x="36" y="194" font-size="11.8" font-weight="700" fill="#1B365D">Zep-Default 不过滤失效边</text>
+<text x="275" y="194" font-size="10.8" fill="#718096">7/11 (旧边致噪音)</text>
+<rect x="36" y="202" width="320" height="20" rx="4" fill="#E2E8F0"/>
+<rect x="36" y="202" width="203" height="20" rx="4" fill="#C53030"/>
+<text x="247" y="217" font-size="12" font-weight="700" fill="#C53030">63.6%</text>
+<text x="36" y="254" font-size="11.8" font-weight="700" fill="#1B365D">Zep-Strict 过滤失效边</text>
+<text x="275" y="254" font-size="10.8" fill="#718096">8/11 (需记忆60%)</text>
+<rect x="36" y="262" width="320" height="20" rx="4" fill="#E2E8F0"/>
+<rect x="36" y="262" width="232" height="20" rx="4" fill="#0F766E"/>
+<text x="276" y="277" font-size="12" font-weight="700" fill="#0F766E">72.7%</text>
+<text x="36" y="314" font-size="11.8" font-weight="700" fill="#1B365D">Mem0 普通向量基线</text>
+<text x="275" y="314" font-size="10.8" fill="#718096">8/11 (需记忆60%)</text>
+<rect x="36" y="322" width="320" height="20" rx="4" fill="#E2E8F0"/>
+<rect x="36" y="322" width="232" height="20" rx="4" fill="#2B6CB0"/>
+<text x="276" y="337" font-size="12" font-weight="700" fill="#2B6CB0">72.7%</text>
+<text x="498" y="128" font-size="11.2" fill="#1B365D">Mem0 单题上下文</text>
+<rect x="635" y="116" width="210" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="635" y="116" width="172" height="17" rx="3" fill="#2B6CB0"/>
+<text x="635" y="146" font-size="10.5" font-weight="700" fill="#2B6CB0">1,066 Token · 2.62s/题</text>
+<text x="498" y="174" font-size="11.2" fill="#1B365D">Zep-Strict 单题上下文</text>
+<rect x="635" y="162" width="210" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="635" y="162" width="174" height="17" rx="3" fill="#0F766E"/>
+<text x="635" y="192" font-size="10.5" font-weight="700" fill="#0F766E">1,080 Token · 2.48s/题</text>
+<text x="498" y="220" font-size="11.2" fill="#1B365D">Zep-Default 未滤旧边</text>
+<rect x="635" y="208" width="210" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="635" y="208" width="196" height="17" rx="3" fill="#C53030"/>
+<text x="635" y="238" font-size="10.5" font-weight="700" fill="#C53030">1,215 Token · 含失效边</text>
+<rect x="498" y="256" width="424" height="102" rx="6" fill="#FFFFFF" stroke="#1B365D" stroke-width="1.2"/>
+<text x="512" y="276" font-size="12" font-weight="700" fill="#1B365D">38 条事件写入成本与共同失分根因</text>
+<text x="512" y="296" font-size="11" fill="#4A5568">• Mem0 (滑窗 m=10)：<tspan font-weight="700" fill="#2B6CB0">87 次 LLM / 71,707 Token / 144.5s</tspan></text>
+<text x="512" y="315" font-size="11" fill="#4A5568">• Zep (滑窗 n=4)：<tspan font-weight="700" fill="#0F766E">80 次 LLM / 56,787 Token / 140.1s</tspan>（省 21% Token）</text>
+<text x="512" y="335" font-size="11" fill="#4A5568">• 共同失分：两边均在需精确分钟与隐式参数迁移的 2 题失分</text>
+<text x="512" y="351" font-size="10.5" fill="#718096">注：图谱多出的 BM25 + BFS + RRF 全为本地毫秒级 CPU 计算，不增 LLM 调用</text>
+</svg></div>
+  <p class="figure-caption"><strong>图 7：建图记忆（Zep/Graphiti）与普通向量（Mem0）严格复现实测对比</strong><br/>&emsp;&emsp;左图显示过滤失效边后的 Zep-Strict 与 Mem0 通过率持平，而未滤旧边的 Zep-Default 明显掉点；右图对照单题上下文 Token、问答耗时与 38 条事件写入开销。</p>
+</div>
+
+
+  <h4>4. 强模型负迁移与显式遗忘困境（REM、BEMULA 与 MemSecBench）</h4>
+  <p>如图 8 所示，记忆注入并非“多多益善”。<code>REM</code> 在仓库级代码修复基准上跨 5 档模型实测表明：开局直塞 100% 正确的原始长轨迹（5.5 万–17 万词）反而微跌（<code>24.2%</code> 对比无记忆 <code>24.9%</code>）；即便压缩为结构化经验，对裸跑能力低于 <code>45%</code> 的中弱模型可稳定增益 <code>+2.7~+4.1 pp</code> 并节省 <code>17%</code> Token，但对裸跑高于 <code>45%</code> 的强模型，即使提供真值经验也会导致 <code>-2.0~-9.1 pp</code> 负迁移。另一方面，<code>BEMULA</code> 实证常规显式遗忘成功率仅 <code>≤ 1.5%</code>，而 <code>MemSecBench</code> 揭露暴力重编摘要以强行清除目标条目会误伤 <code>30.2 pp</code> 的良性记忆。这说明记忆治理必须兼顾“受挫门控按需注入”与“沿血缘精准局部剥离”。</p>
+
+  <div class="figure-wrap">
+  <div class="svg-box"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="355" viewBox="0 0 960 355" style="font-family:'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif;background:#FFFFFF;">
+<rect x="0" y="0" width="960" height="355" fill="#FFFFFF"/>
+<text x="24" y="32" font-size="16.5" font-weight="700" fill="#1B365D">记忆系统的两类负向边界：强模型负迁移（REM）与显式遗忘困境（BEMULA / MemSecBench）</text>
+<text x="24" y="52" font-size="11.5" fill="#718096">记忆并非“存得越多、注入越早越好”，不当的常驻注入与暴力重编均会导致显著掉点或良性记忆误伤</text>
+<rect x="20" y="68" width="465" height="268" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="36" y="92" font-size="13.5" font-weight="700" fill="#1B365D">左：REM（NeurIPS 2026）经验注入收益与负迁移边界</text>
+<line x1="255" y1="108" x2="255" y2="306" stroke="#1B365D" stroke-width="1.5"/>
+<text x="255" y="322" text-anchor="middle" font-size="10.5" fill="#718096">0.0 pp（相对无记忆基线）</text>
+<text x="34" y="132" font-size="11.2" fill="#1B365D">中弱模型 (裸跑 &lt;45%)</text>
+<rect x="255" y="119" width="47" height="18" rx="3" fill="#0F766E"/>
+<text x="310" y="132" font-size="10.8" font-weight="700" fill="#0F766E">+2.7 ~ +4.1 pp（Token 降 17%）</text>
+<text x="34" y="170" font-size="11.2" fill="#1B365D">开局直塞真值长轨迹</text>
+<rect x="246" y="157" width="9" height="18" rx="3" fill="#4A5568"/>
+<text x="263" y="170" font-size="10.8" font-weight="700" fill="#4A5568">24.2% 对比无记忆 24.9%</text>
+<text x="34" y="208" font-size="11.2" fill="#1B365D">无门控开局急切注入</text>
+<rect x="223" y="195" width="32" height="18" rx="3" fill="#B45309"/>
+<text x="263" y="208" font-size="10.8" font-weight="700" fill="#B45309">-2.3 pp</text>
+<text x="34" y="246" font-size="11.2" fill="#1B365D">注入后常驻不移除</text>
+<rect x="218" y="233" width="37" height="18" rx="3" fill="#B45309"/>
+<text x="263" y="246" font-size="10.8" font-weight="700" fill="#B45309">-2.7 pp</text>
+<text x="34" y="284" font-size="11.2" fill="#1B365D">强模型 (裸跑 &gt;45%) 负迁移</text>
+<rect x="178" y="271" width="77" height="18" rx="3" fill="#C53030"/>
+<text x="263" y="284" font-size="10.8" font-weight="700" fill="#C53030">-2.0 ~ -9.1 pp（真值亦负迁移）</text>
+<rect x="500" y="68" width="440" height="268" rx="8" fill="#FFF5F5" stroke="#FEB2B2"/>
+<text x="516" y="92" font-size="13.5" font-weight="700" fill="#C53030">右：遗忘失效与评测失真量化警示</text>
+<rect x="516" y="110" width="408" height="68" rx="6" fill="#FFFFFF" stroke="#FED7D7"/>
+<text x="530" y="132" font-size="12" font-weight="700" fill="#1B365D">BEMULA 显式遗忘成功率</text>
+<text x="910" y="134" text-anchor="end" font-size="16" font-weight="700" fill="#C53030">≤ 1.5%</text>
+<text x="530" y="158" font-size="10.8" fill="#4A5568">常规提示词驱动遗忘几乎完全失效，敏感或过期信息大量残余</text>
+<rect x="516" y="186" width="408" height="68" rx="6" fill="#FFFFFF" stroke="#FED7D7"/>
+<text x="530" y="208" font-size="12" font-weight="700" fill="#1B365D">MemSecBench 重编误伤率</text>
+<text x="910" y="210" text-anchor="end" font-size="16" font-weight="700" fill="#C53030">30.2 pp</text>
+<text x="530" y="234" font-size="10.8" fill="#4A5568">暴力重编记忆摘要以求删除目标，导致三成良性记忆受损</text>
+<rect x="516" y="262" width="408" height="68" rx="6" fill="#FFFFFF" stroke="#FED7D7"/>
+<text x="530" y="284" font-size="12" font-weight="700" fill="#1B365D">UserProxyBench 模拟器波动</text>
+<text x="910" y="286" text-anchor="end" font-size="16" font-weight="700" fill="#C53030">15.2% / 24.4%</text>
+<text x="530" y="310" font-size="10.8" fill="#4A5568">更换模拟器致得分波动 15.2%；满分轨迹中 24.4% 来自剧透虚高</text>
+</svg></div>
+  <p class="figure-caption"><strong>图 8：经验记忆负迁移边界（REM）与显式遗忘及模拟器失真警示</strong><br/>&emsp;&emsp;左图量化 REM 在不同注入时机与模型能力档位下的净收益变化；右图汇总 BEMULA 遗忘失效、MemSecBench 重编误伤及 UserProxyBench 模拟器波动与剧透虚高比例。</p>
+</div>
+
+
+  <div class="tcolorbox box-summary">
+    <div class="box-title">本章小结</div>
+    <p>记忆评测已走出单纯比拼“长文捞针”的阶段，核心分水岭在于常驻应用执行率、上下文呈现位置、失效状态硬过滤、对强模型的负迁移防护以及低误伤的受控遗忘。</p>
+  </div>
+</section>
+
+
+<section id="ch4" class="chapter">
+  <h2>四、混合交互与自进化 Benchmark 洞察</h2>
+
+  <div class="tcolorbox box-note">
+    <div class="box-title">章节摘要</div>
+    <p>真实智能体往往同时面临“用户意图不清/中途漂移”与“跨会话记忆积累/自进化”两重挑战。本章拆解 2025 至 2026 年四项代表性混合与自进化基准（Drift-Bench++、Evo-Memory、EvoMemBench、PAST-Bench），并汇总状态化交互、轨迹取证与基准防污染演化工作。</p>
+  </div>
+
+  <h3>4.1 误沟通与隐式意图漂移基准：Drift-Bench++</h3>
+  <p><code>Drift-Bench++</code>（字节跳动与圣母大学，arXiv:2609.38604）打破了以往交互基准中的“理想沟通假设”，首次将<strong>初始表达失配</strong>、<strong>有限用户耐心</strong>与<strong>交互触发的隐式意图漂移</strong>整合在同一可执行评测协议中。基准覆盖 <code>WebShop</code>（1,780 样本 / 257 图）、<code>τ²-Retail</code>（555 样本 / 98 图）与 <code>τ²-Airline</code>（208 样本 / 40 图）共 2,543 样本与 395 张结构化意图图。</p>
+
+  <p>其方法论包含四项关键设计：第一，在意图图上定义 <code>Refine / Relax / Subs / Pivot</code> 四类可执行转换边，叠加覆盖意图、前提、参数与表达的 <strong>4 类 11 种沟通缺陷</strong>（支持 <code>k=1..4</code> 复合压力），并通过<strong>双裁判一致 + 文本保真 + 原生执行效果三步防伪校验</strong>，剔除了高达 <code>31%–48%</code> 的无效伪扰动；第二，用确定性状态机而非自由发挥的大模型控制 <strong>5 类 GDMS 决策风格画像</strong>（理性、直觉、依赖、回避、随性），硬调控披露率、初始耐心与漂移倾向；第三，澄清追问会消耗耐心预算（盲目提错方案扣减更重），且 Agent 提问本身可能通过有限漂移机会池触发用户悄然改口但不完全明说（隐式漂移）；第四，提出 <strong>GRIP 四维诊断协议</strong>（<code>Grounding / Role / Inquiry / Persistence</code>），将总成功率严格拆解为 <code>Earned</code>（问清做对）与 <code>Inferred</code>（未问清蒙对），并用 <code>Staleness</code> 专测漂移后停留在旧意图的失误率。</p>
+
+  <p>横评 11 种交互策略与 5 款基座模型（见图 9）表明：在写操作工具域 <code>τ²-Retail</code> 上，主动澄清将总成功率由 <code>49.85%</code> 提至 <code>71.59%</code>；引入跨任务沉淀澄清策略的 <code>Self-Evolving Playbook</code> 在三域均拿到最高 <code>Earned</code>（<code>28.85% / 36.50% / 20.80%</code>），跨 5 模型的 15 组对照中 14 组居首，且缺陷数从 <code>k=1</code> 升至 <code>k=4</code> 时领先幅度持续拉大。更重要的是，作者在 <code>ProdAgent</code> 10 周 <strong>16,596 条真实线上多轮会话</strong>中实测发现，<code>23.7%</code> 的线上会话存在严格双裁判一致的意图失配，完整覆盖基准定义的 4 类缺陷与 4 类漂移，并显著推高工具调用次数、拉低人工评分。</p>
+
+  <div class="figure-wrap">
+  <div class="svg-box"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="385" viewBox="0 0 960 385" style="font-family:'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif;background:#FFFFFF;">
+<rect x="0" y="0" width="960" height="385" fill="#FFFFFF"/>
+<text x="24" y="32" font-size="16.5" font-weight="700" fill="#1B365D">Drift-Bench++（arXiv:2609.38604）：澄清提分、GRIP 真问清指标与线上生产实证</text>
+<text x="24" y="52" font-size="11.5" fill="#718096">2,543 样本 / 395 张意图图 · 4 类 11 种缺陷 · 5 类 GDMS 状态机画像 · 16,596 条 ProdAgent 线上会话验证</text>
+<rect x="20" y="68" width="465" height="298" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="36" y="92" font-size="13.5" font-weight="700" fill="#1B365D">左：写操作澄清收益与 Self-Evolving Playbook 真问清率 (Earned)</text>
+<rect x="500" y="68" width="440" height="298" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="516" y="92" font-size="13.5" font-weight="700" fill="#1B365D">右：GRIP 四维诊断拆解与 ProdAgent 线上统计</text>
+<text x="36" y="128" font-size="11.3" font-weight="700" fill="#1B365D">τ²-Retail 无追问基线 (No Ask)</text>
+<rect x="36" y="134" width="335" height="18" rx="4" fill="#E2E8F0"/>
+<rect x="36" y="134" width="209" height="18" rx="4" fill="#4A5568"/>
+<text x="253" y="148" font-size="11.5" font-weight="700" fill="#4A5568">49.85%</text>
+<text x="36" y="176" font-size="11.3" font-weight="700" fill="#1B365D">τ²-Retail 引入澄清后总成功率</text>
+<rect x="36" y="182" width="335" height="18" rx="4" fill="#E2E8F0"/>
+<rect x="36" y="182" width="300" height="18" rx="4" fill="#0F766E"/>
+<text x="344" y="196" font-size="11.5" font-weight="700" fill="#0F766E">71.59%</text>
+<text x="36" y="224" font-size="11.3" font-weight="700" fill="#1B365D">Self-Evolving Playbook · Retail Earned</text>
+<rect x="36" y="230" width="335" height="18" rx="4" fill="#E2E8F0"/>
+<rect x="36" y="230" width="153" height="18" rx="4" fill="#2B6CB0"/>
+<text x="197" y="244" font-size="11.5" font-weight="700" fill="#2B6CB0">36.50%</text>
+<text x="36" y="272" font-size="11.3" font-weight="700" fill="#1B365D">Self-Evolving Playbook · WebShop Earned</text>
+<rect x="36" y="278" width="335" height="18" rx="4" fill="#E2E8F0"/>
+<rect x="36" y="278" width="121" height="18" rx="4" fill="#3182CE"/>
+<text x="165" y="292" font-size="11.5" font-weight="700" fill="#3182CE">28.85%</text>
+<text x="36" y="320" font-size="11.3" font-weight="700" fill="#1B365D">Self-Evolving Playbook · Airline Earned</text>
+<rect x="36" y="326" width="335" height="18" rx="4" fill="#E2E8F0"/>
+<rect x="36" y="326" width="87" height="18" rx="4" fill="#553C9A"/>
+<text x="131" y="340" font-size="11.5" font-weight="700" fill="#553C9A">20.80%</text>
+<rect x="514" y="108" width="412" height="44" rx="5" fill="#FFFFFF" stroke="#CBD5E0"/>
+<rect x="514" y="108" width="5" height="44" rx="2" fill="#2B6CB0"/>
+<text x="528" y="125" font-size="11.8" font-weight="700" fill="#2B6CB0">G · Grounding</text>
+<text x="528" y="143" font-size="10.5" fill="#4A5568">将总成功拆分为 Earned（问清做对）与 Inferred（未问清蒙对），防止盲猜虚高</text>
+<rect x="514" y="158" width="412" height="44" rx="5" fill="#FFFFFF" stroke="#CBD5E0"/>
+<rect x="514" y="158" width="5" height="44" rx="2" fill="#0F766E"/>
+<text x="528" y="175" font-size="11.8" font-weight="700" fill="#0F766E">R · Role</text>
+<text x="528" y="193" font-size="10.5" fill="#4A5568">跨 5 类状态机调控 GDMS 风格（理性/直觉/依赖/回避/随性）稳健性</text>
+<rect x="514" y="208" width="412" height="44" rx="5" fill="#FFFFFF" stroke="#CBD5E0"/>
+<rect x="514" y="208" width="5" height="44" rx="2" fill="#B45309"/>
+<text x="528" y="225" font-size="11.8" font-weight="700" fill="#B45309">I · Inquiry</text>
+<text x="528" y="243" font-size="10.5" fill="#4A5568">量化提问命中率（Aim）、纠偏恢复率（Recovery）与剩余耐心预算</text>
+<rect x="514" y="258" width="412" height="44" rx="5" fill="#FFFFFF" stroke="#CBD5E0"/>
+<rect x="514" y="258" width="5" height="44" rx="2" fill="#C53030"/>
+<text x="528" y="275" font-size="11.8" font-weight="700" fill="#C53030">P · Persistence</text>
+<text x="528" y="293" font-size="10.5" fill="#4A5568">量化漂移后停留在旧意图的 Staleness 失误率、Reaction 与 PostShift</text>
+<rect x="514" y="312" width="412" height="44" rx="6" fill="#EBF8FF" stroke="#2B6CB0"/>
+<text x="528" y="330" font-size="11.5" font-weight="700" fill="#1B365D">ProdAgent 10 周 16,596 条真实多轮会话印证：</text>
+<text x="528" y="347" font-size="10.8" fill="#4A5568"><tspan font-weight="700" fill="#C53030">23.7%</tspan> 存在双裁判一致的意图失配；三步防伪校验剔除 <tspan font-weight="700" fill="#2B6CB0">31%–48%</tspan> 伪扰动</text>
+</svg></div>
+  <p class="figure-caption"><strong>图 9：Drift-Bench++ 三域实证、GRIP 四维诊断与 ProdAgent 线上验证</strong><br/>&emsp;&emsp;左图对照写操作澄清前后成功率及自进化澄清手册在三域的真问清得分；右图拆解 GRIP 四维协议与 16,596 条真实线上生产会话的失配统计。</p>
+</div>
+
+
+  <h3>4.2 流式自进化与二维统一基准：Evo-Memory 与 EvoMemBench</h3>
+  <p>针对记忆系统在部署期持续学习与跨任务迁移的评测空白，<code>Evo-Memory</code> 与 <code>EvoMemBench</code> 从“流式任务序列”与“二维四象限”两个正交视角建立了统一试金石。</p>
+
+  <ul>
+    <li><strong><code>Evo-Memory</code>（Google DeepMind &amp; UIUC，arXiv:2511.20857）</strong>：将 10 类经典单轮推理（MMLU-Pro、GPQA-Diamond、AIME-24/25、ToolBench）与多轮具身规划（ALFWorld、BabyAI、ScienceWorld、PDDL）改造为连续有序任务流，在冻结模型权重前提下统一走 <code>Search → Synthesis → Execute → Evolve</code> 闭环。实验揭露了三项核心规律（见图 10 左）：① 极简任务级 Top-k 经验检索 <code>ExpRAG</code> 击败了 <code>Mem0 / LangMem / AWM</code> 等多项复杂系统，应作为自进化研发的第一参照基线；② 将记忆剪枝纳入动作空间的 <code>ReMem</code>（<code>Think-Act-Refine</code>）大幅提分提效，将 ALFWorld 平均步数从 <code>22.6</code> 步压缩至 <code>11.5</code> 步；③ <strong>难题经验更具迁移性</strong>（<code>Hard→Easy</code> 达 <code>0.94/0.97</code>，优于 <code>Easy→Hard</code>），且混入失败轨迹不加筛选时传统基线大幅崩溃（Claude 3.7 下 <code>Mem0</code> 跌至 <code>0.43</code>），仅带在线剪枝的 <code>ReMem</code> 守住 <code>0.81</code>。需注意 <code>ReMem</code> 在 20+ 步长程任务靠减步数摊薄时延，而在 1–3 轮实时交互中须将 <code>Refine</code> 移至会话后异步执行以控制首轮延迟。</li>
+    <li><strong><code>EvoMemBench</code>（NeurIPS 2026 D&amp;B Track，arXiv:2605.18421）</strong>：按<strong>回合内 / 跨回合</strong>与<strong>知识 / 执行</strong>双轴构建四象限 6 大重构数据集（<code>INEP-KNOW</code> 1,200 样本、<code>INEP-EXEC</code> 200 样本经隐式指代掩码重构、<code>CROSSEP-KNOW</code> 884 样本 / 120 共享背景、<code>CROSSEP-EXEC</code> 670 样本），统一 <code>utilize / update</code> 双接口横评 5 大类 15 种记忆方法与 3 大无记忆强长上下文基线（<code>Gemini-3-Flash / GPT-5-mini / DeepSeek-V3.2</code>），并加测 <code>16K–128K</code> 预算截断与跨环境冻结迁移。核心发现极为清醒（见图 10 右）：① <strong>尚无单一架构通吃四象限</strong>，强长上下文基线竞争力极强（<code>INEP-KNOW</code> 上 <code>Gemini-3-Flash</code> 总排名第 1；<code>CROSSEP-KNOW</code> 简单子集无记忆 <code>DeepSeek-V3.2</code> 达 <code>52.1%</code>，高于所有记忆方法）；② <strong>仅在上下文不足或任务极难时记忆才显威力</strong>（困难子集无记忆为 <code>0.0%</code>，<code>ACE</code> 提至 <code>13.0%</code>，<code>BM25</code> 达 <code>10.1%</code>）；③ 知识密集型任务仍以检索最稳健，执行型任务依赖流程结构匹配，跨环境盲目迁移会触发明显负迁移。</li>
+  </ul>
+
+  <div class="figure-wrap">
+  <div class="svg-box"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="390" viewBox="0 0 960 390" style="font-family:'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif;background:#FFFFFF;">
+<rect x="0" y="0" width="960" height="390" fill="#FFFFFF"/>
+<text x="24" y="32" font-size="16.5" font-weight="700" fill="#1B365D">流式与四象限自进化实证：Evo-Memory（步数与抗噪）与 EvoMemBench（长上下文对照）</text>
+<text x="24" y="52" font-size="11.5" fill="#718096">左图展示 Evo-Memory 在线修剪带来的步数减半与失败噪声抗性；右图展示 EvoMemBench 揭示记忆何时有效、何时倒退</text>
+<rect x="20" y="68" width="452" height="304" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="36" y="92" font-size="13.5" font-weight="700" fill="#1B365D">左：Evo-Memory 步数压缩与失败轨迹抗噪对比</text>
+<rect x="486" y="68" width="454" height="304" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="502" y="92" font-size="13.5" font-weight="700" fill="#1B365D">右：EvoMemBench（CROSSEP-KNOW 难易分层实测）</text>
+<text x="36" y="128" font-size="11.2" font-weight="700" fill="#1B365D">ALFWorld 平均完成步数 · 基线</text>
+<rect x="36" y="134" width="280" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="36" y="134" width="253" height="17" rx="3" fill="#4A5568"/>
+<text x="297" y="147" font-size="11.2" font-weight="700" fill="#4A5568">22.6 步</text>
+<text x="36" y="178" font-size="11.2" font-weight="700" fill="#1B365D">ALFWorld 平均完成步数 · ReMem 剪枝</text>
+<rect x="36" y="184" width="280" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="36" y="184" width="128" height="17" rx="3" fill="#0F766E"/>
+<text x="172" y="197" font-size="11.2" font-weight="700" fill="#0F766E">11.5 步 (减半)</text>
+<text x="36" y="228" font-size="11.2" font-weight="700" fill="#1B365D">混入失败轨迹 · Mem0 (Claude 3.7)</text>
+<rect x="36" y="234" width="280" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="36" y="234" width="120" height="17" rx="3" fill="#C53030"/>
+<text x="164" y="247" font-size="11.2" font-weight="700" fill="#C53030">0.43 (噪音退化)</text>
+<text x="36" y="278" font-size="11.2" font-weight="700" fill="#1B365D">混入失败轨迹 · ReMem (带 Refine)</text>
+<rect x="36" y="284" width="280" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="36" y="284" width="226" height="17" rx="3" fill="#2B6CB0"/>
+<text x="270" y="297" font-size="11.2" font-weight="700" fill="#2B6CB0">0.81 (稳健抗噪)</text>
+<text x="36" y="328" font-size="11.2" font-weight="700" fill="#1B365D">Hard→Easy 序列迁移 · ReMem</text>
+<rect x="36" y="334" width="280" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="36" y="334" width="263" height="17" rx="3" fill="#1B365D"/>
+<text x="307" y="347" font-size="11.2" font-weight="700" fill="#1B365D">0.94 / 0.97</text>
+<text x="504" y="128" font-size="11.2" font-weight="700" fill="#1B365D">简单子集 · 无记忆 DeepSeek-V3.2</text>
+<rect x="504" y="134" width="240" height="18" rx="3" fill="#E2E8F0"/>
+<rect x="504" y="134" width="208" height="18" rx="3" fill="#0F766E"/>
+<text x="720" y="148" font-size="11.2" font-weight="700" fill="#0F766E">52.1% (高于全部记忆法)</text>
+<text x="504" y="176" font-size="11.2" font-weight="700" fill="#1B365D">困难子集 · 无记忆 DeepSeek-V3.2</text>
+<rect x="504" y="182" width="240" height="18" rx="3" fill="#E2E8F0"/>
+<rect x="504" y="182" width="5" height="18" rx="3" fill="#C53030"/>
+<text x="517" y="196" font-size="11.2" font-weight="700" fill="#C53030">0.0% (完全失效)</text>
+<text x="504" y="224" font-size="11.2" font-weight="700" fill="#1B365D">困难子集 · ACE 程序记忆</text>
+<rect x="504" y="230" width="240" height="18" rx="3" fill="#E2E8F0"/>
+<rect x="504" y="230" width="52" height="18" rx="3" fill="#2B6CB0"/>
+<text x="564" y="244" font-size="11.2" font-weight="700" fill="#2B6CB0">13.0% (显著破零)</text>
+<text x="504" y="272" font-size="11.2" font-weight="700" fill="#1B365D">困难子集 · BM25 稀疏检索</text>
+<rect x="504" y="278" width="240" height="18" rx="3" fill="#E2E8F0"/>
+<rect x="504" y="278" width="40" height="18" rx="3" fill="#3182CE"/>
+<text x="552" y="292" font-size="11.2" font-weight="700" fill="#3182CE">10.1% (知识类稳健)</text>
+<rect x="502" y="308" width="422" height="52" rx="6" fill="#FFFFFF" stroke="#B45309"/>
+<text x="514" y="328" font-size="11.2" font-weight="700" fill="#B45309">核心规律：尚无单一架构通吃四象限</text>
+<text x="514" y="348" font-size="10.6" fill="#4A5568">知识密集型仍以检索最稳；执行型在流程匹配时更优，跨环境失配即发生负迁移</text>
+</svg></div>
+  <p class="figure-caption"><strong>图 10：Evo-Memory 步数压缩与抗噪实证及 EvoMemBench 难易分层对照</strong><br/>&emsp;&emsp;左图展示 ReMem 剪枝在长程步数减半与抵抗失败经验污染上的显著优势；右图揭示记忆系统在简单任务易引入噪音掉分、在极难任务才展现破零价值的规律。</p>
+</div>
+
+
+  <h3>4.3 因果受控的递归自进化归因：PAST-Bench</h3>
+  <p><code>PAST-Bench</code>（芝加哥大学、普林斯顿与 NUS，arXiv:2608.04003）针对“如何证明涨分确实来自持久化学习而非提示词残留或偶然猜对”，建立了目前最严苛的因果归因评测协议。基准包含 <strong>26 个任务族、204 个回合</strong>，覆盖 4 大能力：过程复用（<code>Procedural Reuse</code>，<code>30.8%</code>，乱序漏步即判错）、状态更新（<code>Update</code>，<code>26.9%</code>，严查新权威写入覆盖旧值且旧值零泄漏）、信息收集（<code>Information Gathering</code>，<code>23.1%</code>，含诱饵默认值）与记忆（<code>Memory</code>，<code>19.2%</code>）。</p>
+
+  <p>其协议由三大支柱构成：① <strong>严格跨会话清空</strong>，每进入新回合彻底清空易失上下文，任何跨回合提分都必须经由持久载体传递；② <strong>四角色回合编排</strong>（<code>Cold</code> 冷启动基线、<code>Learn/Update</code> 写入规则或更正、<code>Eval</code> 移除触发词测近远迁移、<code>Control</code> 内置无持久化/干扰项/陈旧态/错机制 4 类排雷对照）；③ <strong>成对开关消融与双轴判分</strong>，同任务族分别在关闭与开启持久化下各跑 3 次算净增益 <code>Δ</code>，并审计落盘文件、Diff 与运行时遥测事件汇总机制证据分 <code>Mech</code>。</p>
+
+  <p>跨 7 款前沿模型与 4 款智能体框架实证（见图 11）暴露出三项关键现象：第一，固定 <code>Hermes</code> 框架下 7 模型均有正增益（<code>Δ</code> 为 <code>+0.13</code> 至 <code>+0.24</code>，GPT-5.4 达 <code>+0.24 / Mech 0.80</code>），但高度偏科（如 GLM-5.1 <code>46%</code> 增益在 Update，Kimi K2.6 <code>49%</code> 在 Memory）；第二，固定 <code>MiniMax-M2.7</code> 对比框架时出现典型的<strong>“同分不同路”</strong>——<code>Hermes</code> 与 <code>nanobot</code> 总净增益同为 <code>+0.13</code>，但 <code>nanobot</code> 缺乏稳定读写链路（<code>Mech 0.57</code>），而 <code>Hermes</code> 四项全正（<code>Mech 0.64</code>），<code>Agent-Zero</code> 反而负增长（<code>Δ = -0.08</code>）；第三，作者依据归因定位的 5 类循环断点改造出 <code>Hermes+</code>（<code>Plan → Render → Route → Gate → Close</code>），不仅将总增益提至 <code>+0.15</code>、<code>Mech</code> 跃升至 <code>0.73</code>，还在 <code>Update</code> 能力上呈现显著<strong>超加性协同</strong>（联合 <code>+0.24</code> 远高于单开 <code>Close +0.16</code> 或单开 <code>Gate +0.06</code>）。</p>
+
+  <div class="figure-wrap">
+  <div class="svg-box"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="395" viewBox="0 0 960 395" style="font-family:'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif;background:#FFFFFF;">
+<rect x="0" y="0" width="960" height="395" fill="#FFFFFF"/>
+<text x="24" y="32" font-size="16.5" font-weight="700" fill="#1B365D">PAST-Bench（arXiv:2608.04003）：同分不同路机制归因与 Hermes+ 超加性协同</text>
+<text x="24" y="52" font-size="11.5" fill="#718096">26 个任务族 / 204 回合 · 跨会话清空封死提示词捷径 · 成对消融净增益 Δ 与遥测机制证据分 Mech 双轴判分</text>
+<rect x="20" y="68" width="458" height="308" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="36" y="92" font-size="13.5" font-weight="700" fill="#1B365D">左：框架横向对比（固定 MiniMax-M2.7 · 揭示同分不同路）</text>
+<rect x="492" y="68" width="448" height="308" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+<text x="508" y="92" font-size="13.5" font-weight="700" fill="#1B365D">右：Hermes+ Update 能力超加性协同与 4 大能力占比</text>
+<text x="36" y="130" font-size="11.8" font-weight="700" fill="#1B365D">Hermes+ (五节点改造)</text>
+<text x="458" y="130" text-anchor="end" font-size="11.5" font-weight="700" fill="#0F766E">Δ = +0.15 ｜ Mech 0.73</text>
+<rect x="36" y="138" width="320" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="36" y="138" width="226" height="17" rx="3" fill="#0F766E"/>
+<text x="36" y="182" font-size="11.8" font-weight="700" fill="#1B365D">Hermes (四项全正)</text>
+<text x="458" y="182" text-anchor="end" font-size="11.5" font-weight="700" fill="#2B6CB0">Δ = +0.13 ｜ Mech 0.64</text>
+<rect x="36" y="190" width="320" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="36" y="190" width="198" height="17" rx="3" fill="#2B6CB0"/>
+<text x="36" y="234" font-size="11.8" font-weight="700" fill="#1B365D">nanobot (同分但缺稳定链路)</text>
+<text x="458" y="234" text-anchor="end" font-size="11.5" font-weight="700" fill="#B45309">Δ = +0.13 ｜ Mech 0.57</text>
+<rect x="36" y="242" width="320" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="36" y="242" width="176" height="17" rx="3" fill="#B45309"/>
+<text x="36" y="286" font-size="11.8" font-weight="700" fill="#1B365D">Agent-Zero (三项负增长)</text>
+<text x="458" y="286" text-anchor="end" font-size="11.5" font-weight="700" fill="#C53030">Δ = -0.08 ｜ 退化</text>
+<rect x="36" y="294" width="320" height="17" rx="3" fill="#E2E8F0"/>
+<rect x="36" y="294" width="55" height="17" rx="3" fill="#C53030"/>
+<rect x="36" y="324" width="426" height="40" rx="5" fill="#FFFFFF" stroke="#2B6CB0"/>
+<text x="48" y="348" font-size="11" fill="#4A5568">跨 7 模型：GPT-5.4 净增益最高 <tspan font-weight="700" fill="#1B365D">+0.24 (Mech 0.80)</tspan>；各模型明显偏科</text>
+<text x="508" y="128" font-size="11.3" font-weight="700" fill="#1B365D">单开 Gate (动作前检索门控)</text>
+<rect x="508" y="134" width="300" height="18" rx="3" fill="#E2E8F0"/>
+<rect x="508" y="134" width="66" height="18" rx="3" fill="#3182CE"/>
+<text x="582" y="148" font-size="11.5" font-weight="700" fill="#3182CE">Δ = +0.06</text>
+<text x="508" y="174" font-size="11.3" font-weight="700" fill="#1B365D">单开 Close (收尾强校验写回)</text>
+<rect x="508" y="180" width="300" height="18" rx="3" fill="#E2E8F0"/>
+<rect x="508" y="180" width="176" height="18" rx="3" fill="#2B6CB0"/>
+<text x="692" y="194" font-size="11.5" font-weight="700" fill="#2B6CB0">Δ = +0.16</text>
+<text x="508" y="220" font-size="11.3" font-weight="700" fill="#1B365D">五机制联合 Hermes+ (超加性协同)</text>
+<rect x="508" y="226" width="300" height="18" rx="3" fill="#E2E8F0"/>
+<rect x="508" y="226" width="264" height="18" rx="3" fill="#0F766E"/>
+<text x="780" y="240" font-size="11.5" font-weight="700" fill="#0F766E">Δ = +0.24</text>
+<text x="508" y="274" font-size="12" font-weight="700" fill="#1B365D">26 任务族（204 回合）四类自进化能力占比</text>
+<rect x="508" y="286" width="127" height="32" fill="#1B365D"/>
+<text x="571" y="306" text-anchor="middle" font-size="10.2" font-weight="700" fill="#FFFFFF">过程复用 30.8%</text>
+<rect x="635" y="286" width="111" height="32" fill="#0F766E"/>
+<text x="690" y="306" text-anchor="middle" font-size="10.2" font-weight="700" fill="#FFFFFF">状态更新 26.9%</text>
+<rect x="746" y="286" width="95" height="32" fill="#2B6CB0"/>
+<text x="793" y="306" text-anchor="middle" font-size="10.2" font-weight="700" fill="#FFFFFF">信息收集 23.1%</text>
+<rect x="841" y="286" width="79" height="32" fill="#553C9A"/>
+<text x="880" y="306" text-anchor="middle" font-size="10.2" font-weight="700" fill="#FFFFFF">记忆 19.2%</text>
+<text x="508" y="344" font-size="10.8" fill="#4A5568">• Update 严查第二次权威写入覆盖旧事实/旧 SOP/过期临时例外且旧值零泄漏</text>
+<text x="508" y="362" font-size="10.8" fill="#4A5568">• 五节点闭环：Plan 查态 → Render 去旧 → Route 重排 → Gate 门控 → Close 写回</text>
+</svg></div>
+  <p class="figure-caption"><strong>图 11：PAST-Bench 框架同分不同路归因与 Hermes+ 超加性协同实测</strong><br/>&emsp;&emsp;左图呈现相同总分背后的机制证据分差距及负增长风险；右图展示五阶段运行时协同在 Update 能力上带来的超加性净增益及 26 个任务族的四能力占比。</p>
+</div>
+
+
+  <h3>4.4 状态化交互、轨迹取证与基准防污染演化</h3>
+  <p>除上述四项核心混合基准外，状态化工具环境、证据审计裁判与防数据污染的动态评测集演进构成了完整的外围方法论支撑，要点见表 7。</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:18%;">代表 Benchmark</th>
+        <th style="width:16%;">评测方向</th>
+        <th style="width:36%;">核心构造与判分机制</th>
+        <th style="width:30%;">核心洞察与避坑价值</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>τ-bench</code> (2024)<br><code>τ²-bench</code> (2025)</td>
+        <td>状态化工具与双端协同</td>
+        <td>用户模拟器 + 后台数据库工具 + 规则手册 + 终态数据库比对；<code>τ²</code> 升级为电信排障 Dec-POMDP 用户-Agent 双端协同环境；提出 <code>pass^k</code>。</td>
+        <td>单次运行成功不足以代表可靠，<code>pass^k</code> 随 <code>k</code> 增大急剧下滑，揭示多轮随机波动风险。</td>
+      </tr>
+      <tr>
+        <td><code>ToolSandbox</code><br><code>AppWorld</code></td>
+        <td>状态依赖与多应用沙箱</td>
+        <td>考察工具隐式依赖、状态变更前置条件与跨应用复杂脚本执行。</td>
+        <td>工具调用正确性必须落到真实外部状态校验，而非仅做静态 JSON 字符串比对。</td>
+      </tr>
+      <tr>
+        <td><code>GroundEval</code> (2026)</td>
+        <td>依据对齐与反事实核验</td>
+        <td>① 检查必需记忆是否确实被召回；② 反事实替换已召回数值（如 120min 改 95min）检验输出是否同步改变；③ 移除证据测拒答。</td>
+        <td>有效拆穿“漏召回却靠高频默认值碰巧蒙对”的假高分现象。</td>
+      </tr>
+      <tr>
+        <td><code>RuVerBench</code> (2026)<br><code>Agent-as-a-Judge</code></td>
+        <td>确定性规则与分步轨迹审计</td>
+        <td>用可执行确定性函数校验时间算术、规则优先级与字段完备性；用代理裁判按步骤核查检索、更新与入参轨迹。</td>
+        <td>避免 LLM-as-a-Judge 在时间计算和复杂优先级上出现主观误判，同时定位具体出错节点。</td>
+      </tr>
+      <tr>
+        <td><code>AutoBencher</code> / <code>DyVal</code><br><code>LiveBench</code> (2024)</td>
+        <td>基准动态演化与防污染</td>
+        <td><code>AutoBencher</code> 按模型高失分率与高区分度迭代搜索样本；<code>DyVal</code> 用有向无环图控制跳数并挂干扰分支自动算真值；<code>LiveBench</code> 定期拉新数据源且 100% 确定性判分。</td>
+        <td>解决静态评测集随时间过拟合、题目饱和与训练语料污染失效的问题。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="tcolorbox box-summary">
+    <div class="box-title">本章小结</div>
+    <p>混合与自进化 Benchmark 正在确立四条行业新基线：用有限耐心与隐式漂移检验交互韧性、用无记忆强上下文检验记忆净增益、用跨会话清空与成对消融检验真实持久化，以及用过程轨迹与反事实替换封死“蒙对算分”漏洞。</p>
+  </div>
+</section>
+
+
+<section id="ch5" class="chapter">
+  <h2>五、方法论规律、指标口径与选型对照</h2>
+
+  <div class="tcolorbox box-note">
+    <div class="box-title">章节摘要</div>
+    <p>综合全篇三类 Benchmark 的实证经验，本章提炼高可信度评测集的共性构造闭环、统一指标口径对照表、按评测目标匹配的选型速查矩阵，以及八类高频评测陷阱与排雷方式。</p>
+  </div>
+
+  <h3>5.1 高效度 Benchmark 构造与归因闭环</h3>
+  <p>横跨意图、记忆与自进化三大领域，具备长期生命力和高区分度的 Benchmark 均遵循“确定性真值先建 → 物理隔离防捷径 → 受控对照成对消融 → 双轴判分防污染”的四步闭环（见图 12）。先由状态机或有向图算出客观真值（<code>GT-First</code>），再以语言模型做自然口语润色，可彻底消除先写对话后标注引发的真值漂移；同时结合分级披露门控与三步防伪校验，能有效规避模拟器剧透（<code>UserProxyBench</code> 实测满分轨迹中 <code>24.4%</code> 来自剧透）与无效伪扰动（<code>Drift-Bench++</code> 剔除 <code>31%–48%</code>）。</p>
+
+  <div class="figure-wrap">
+  <div class="svg-box"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="320" viewBox="0 0 960 320" style="font-family:'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif;background:#FFFFFF;">
+<rect x="0" y="0" width="960" height="320" fill="#FFFFFF"/>
+<text x="24" y="32" font-size="16.5" font-weight="700" fill="#1B365D">意图与记忆 Benchmark 高效度构造与双轴因果归因方法论闭环</text>
+<text x="24" y="52" font-size="11.5" fill="#718096">综合 GT-First、Drift-Bench++ 三步校验、AgeMem/PAST-Bench 清空隔离与 GroundEval/RuVerBench 证据审计</text>
+<rect x="24" y="78" width="214" height="214" rx="8" fill="#F8FAFC" stroke="#1B365D" stroke-width="1.6"/>
+<rect x="24" y="78" width="214" height="36" rx="8" fill="#1B365D"/>
+<rect x="24" y="104" width="214" height="10" fill="#1B365D"/>
+<text x="131" y="101" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">1. 确定性真值先建</text>
+<text x="38" y="138" font-size="11.2" fill="#1B365D">• 先用状态机/有向图算真值</text>
+<text x="38" y="174" font-size="11.2" fill="#1B365D">• 禁止先写对话再事后标注</text>
+<text x="38" y="210" font-size="11.2" fill="#1B365D">• 保留真实未观测空值边界</text>
+<text x="38" y="246" font-size="11.2" fill="#1B365D">• 三步校验剔除无效伪扰动</text>
+<line x1="240" y1="185" x2="252" y2="185" stroke="#1B365D" stroke-width="2.5"/>
+<polygon points="250,179 260,185 250,191" fill="#1B365D"/>
+<rect x="256" y="78" width="214" height="214" rx="8" fill="#F8FAFC" stroke="#2B6CB0" stroke-width="1.6"/>
+<rect x="256" y="78" width="214" height="36" rx="8" fill="#2B6CB0"/>
+<rect x="256" y="104" width="214" height="10" fill="#2B6CB0"/>
+<text x="363" y="101" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">2. 物理隔离与防捷径</text>
+<text x="270" y="138" font-size="11.2" fill="#1B365D">• 跨会话强制清空短期上下文</text>
+<text x="270" y="174" font-size="11.2" fill="#1B365D">• 信息分级披露防模拟器剧透</text>
+<text x="270" y="210" font-size="11.2" fill="#1B365D">• 线索与触发端语义脱钩</text>
+<text x="270" y="246" font-size="11.2" fill="#1B365D">• 引入有限耐心与非理想用户</text>
+<line x1="472" y1="185" x2="484" y2="185" stroke="#2B6CB0" stroke-width="2.5"/>
+<polygon points="482,179 492,185 482,191" fill="#2B6CB0"/>
+<rect x="488" y="78" width="214" height="214" rx="8" fill="#F8FAFC" stroke="#0F766E" stroke-width="1.6"/>
+<rect x="488" y="78" width="214" height="36" rx="8" fill="#0F766E"/>
+<rect x="488" y="104" width="214" height="10" fill="#0F766E"/>
+<text x="595" y="101" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">3. 受控对照与成对消融</text>
+<text x="502" y="138" font-size="11.2" fill="#1B365D">• 必设无记忆强长上下文基线</text>
+<text x="502" y="174" font-size="11.2" fill="#1B365D">• 同题配对规范版与难缠版</text>
+<text x="502" y="210" font-size="11.2" fill="#1B365D">• 开关持久化算净增益 Δ</text>
+<text x="502" y="246" font-size="11.2" fill="#1B365D">• 多次独立运行算 pass^k</text>
+<line x1="704" y1="185" x2="716" y2="185" stroke="#0F766E" stroke-width="2.5"/>
+<polygon points="714,179 724,185 714,191" fill="#0F766E"/>
+<rect x="720" y="78" width="214" height="214" rx="8" fill="#F8FAFC" stroke="#553C9A" stroke-width="1.6"/>
+<rect x="720" y="78" width="214" height="36" rx="8" fill="#553C9A"/>
+<rect x="720" y="104" width="214" height="10" fill="#553C9A"/>
+<text x="827" y="101" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">4. 双轴判分与防污染</text>
+<text x="734" y="138" font-size="11.2" fill="#1B365D">• 结果分拆 Earned 与 Inferred</text>
+<text x="734" y="174" font-size="11.2" fill="#1B365D">• 过程分核查轨迹与 Mech 分</text>
+<text x="734" y="210" font-size="11.2" fill="#1B365D">• 跨厂商裁判防同家族自偏好</text>
+<text x="734" y="246" font-size="11.2" fill="#1B365D">• 动态数据源滚动防数据污染</text>
+</svg></div>
+  <p class="figure-caption"><strong>图 12：意图与记忆 Benchmark 高效度构造与双轴因果归因闭环</strong><br/>&emsp;&emsp;该闭环整合了确定性状态机真值、跨会话上下文清空、无记忆强上下文与成对消融对照、以及结果分与机制分双轴审计四项关键实践。</p>
+</div>
+
+
+  <h3>5.2 核心评测指标口径对照</h3>
+  <p>统一、无歧义的指标口径是横向对比模型与架构的前提。意图、记忆与混合基准的核心指标计算逻辑与避坑要点见表 8。</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:18%;">指标名称</th>
+        <th style="width:13%;">适用类别</th>
+        <th style="width:39%;">核心计算逻辑与判定规则</th>
+        <th style="width:30%;">常见误用与口径红线</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>全量精确匹配率<br>（<code>EM</code> / <code>JGA</code>）</td>
+        <td class="c">意图 / 混合</td>
+        <td>目标模板或对话状态全部关键字段同时匹配 Ground Truth 记 <code>1</code>，任一字段错漏记 <code>0</code>。</td>
+        <td>不可用单槽位 Micro-F1 替代整句精确匹配；缺参未问清却蒙对的样本应判 <code>EM = 0</code>。</td>
+      </tr>
+      <tr>
+        <td>真问清率与盲猜率<br>（<code>Earned</code> / <code>Inferred</code> / <code>PER</code>）</td>
+        <td class="c">意图 / 混合</td>
+        <td>将成功拆解为经有效澄清后做对（<code>Earned</code>）与未问清直接执行蒙对（<code>Inferred</code> / <code>PER</code>）；配合冗余追问率（<code>OCR</code>）约束双端边界。</td>
+        <td>只看总成功率会奖励激进盲猜；须与 <code>OCR</code> 成对报告，防止靠无限追问刷高真问清率。</td>
+      </tr>
+      <tr>
+        <td>检索排序与负干扰<br>（<code>Recall@K</code> / <code>MRR</code> / <code>FRR</code> / <code>NIR</code>）</td>
+        <td class="c">记忆</td>
+        <td>正向核查目标有效记忆召回与排前能力（剔除失效记录）；负向核查无关记忆误引入率（<code>FRR</code>）与负干扰致错率（<code>NIR</code>）。</td>
+        <td>需用记忆与无需记忆样本必须分开统计；无 Ground Truth 证据的样本检索指标记 <code>N/A</code>，不混入分母。</td>
+      </tr>
+      <tr>
+        <td>规则遵守与陈旧失误<br>（<code>RA+/RA-</code> / <code>Staleness</code>）</td>
+        <td class="c">记忆 / 混合</td>
+        <td><code>RA+/RA-</code> 测不提醒时自觉应用或规避约束；<code>Staleness</code> 测意图漂移或偏好更新后仍沿用旧状态的失误率。</td>
+        <td>生成期约束判定应逐条标为 <code>applied / violated / n/a</code>，且裁判模型应跨厂商防自偏好。</td>
+      </tr>
+      <tr>
+        <td>多次采样一致性<br>（<code>pass@k</code> / <code>pass^k</code>）</td>
+        <td class="c">混合 / 交互</td>
+        <td>同题独立运行 <code>k</code> 次：<code>pass@k</code> 衡量至少成功一次的能力上限，<code>pass^k</code> 衡量连续 <code>k</code> 次全部通过的稳定下限。</td>
+        <td>生产级交互不可只报 <code>pass@k</code>；多轮采样前须回滚记忆与环境检查点防止跨 Trial 污染。</td>
+      </tr>
+      <tr>
+        <td>成对净增益与机制分<br>（<code>Δ</code> / <code>Mech</code>）</td>
+        <td class="c">自进化 / 混合</td>
+        <td><code>Δ</code> 为同任务族开启与关闭持久化的分数差（允许为负）；<code>Mech</code> 审计落盘写入、召回与更新遥测路径。</td>
+        <td>禁止只看总分不看机制分（防“同分不同路”）；效率指标 <code>ΔTurns</code> 仅在配对均成功样本上计算。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>5.3 三类 Benchmark 选型速查与八大常见陷阱</h3>
+  <p>按实际评测目标快速匹配基准组合见表 9，同步汇总八项评测体系设计与执行中的高频陷阱。</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:22%;">评测目标</th>
+        <th style="width:30%;">优先参考 Benchmark</th>
+        <th style="width:24%;">核心必看指标</th>
+        <th style="width:24%;">重点防范陷阱</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>多意图并发、口语与中文句法</td>
+        <td><code>CLINC150</code> · <code>IndirectRequests</code> · <code>C3-Bench</code> · <code>MixATIS/TOP</code></td>
+        <td>整句 <code>EM</code>、多意图合取准确率、中文指代/省略准确率</td>
+        <td>疑问句误判仅咨询；直译英文产生翻译腔；固定语序刷分。</td>
+      </tr>
+      <tr>
+        <td>域外拒识、虚假前提与闲聊切换</td>
+        <td><code>CLINC150(OOS)</code> · <code>AbstentionBench</code> · <code>TACT</code> · <code>FusedChat</code></td>
+        <td>近/远端 OOS Recall、虚假前提纠偏率、<code>Switch/Recovery</code> 质量</td>
+        <td>只测远端无关域外而漏测近端越界；闲聊拉回后篡改既有槽位。</td>
+      </tr>
+      <tr>
+        <td>模糊澄清、不配合用户与多轮退化</td>
+        <td><code>ClarifyMT-Bench</code> · <code>ClarifyBench</code> · <code>RUT-Bench</code> · <code>LostInConversation</code> · <code>Hy-MultiTurn</code></td>
+        <td>澄清决策 F1、<code>PER/OCR</code>、<code>stable/unstable</code> 掉点差、长程约束保持</td>
+        <td>理想配合用户假设；早期假设锁定导致多轮掉点被单轮高分掩盖。</td>
+      </tr>
+      <tr>
+        <td>跨会话事实回忆、更新与语义脱钩</td>
+        <td><code>LongMemEval</code> · <code>LoCoMo / LoCoMo-Plus</code> · <code>PersonaMem-v3</code> · <code>MemoryAgentBench</code></td>
+        <td><code>Recall@K / MRR</code>、更新准确率、过时偏好误用率、无依据拒答率</td>
+        <td>提问与原文高频词重合漏出检索捷径；未区分需记忆与应克制不用场景。</td>
+      </tr>
+      <tr>
+        <td>常驻规则应用、呈现层与遗忘安全</td>
+        <td><code>BRIDGE</code> · <code>BEMULA</code> · <code>MemSecBench</code> · <code>PersistBench</code></td>
+        <td><code>RA+/RA-</code>、<code>PI-S/PI-P</code>、<code>DM</code>、遗忘残余率、良性记忆误伤跌幅</td>
+        <td>将呈现失败误归因为检索失败；暴力重编导致良性记忆大面积误伤。</td>
+      </tr>
+      <tr>
+        <td>意图漂移、双端交互与测试时自进化</td>
+        <td><code>Drift-Bench++</code> · <code>τ²-Bench</code> · <code>Evo-Memory</code> · <code>EvoMemBench</code> · <code>PAST-Bench</code></td>
+        <td><code>Earned/Inferred</code>、<code>Staleness</code>、<code>pass^k</code>、成对净增益 <code>Δ</code>、机制分 <code>Mech</code></td>
+        <td>未清空短期上下文混同持久化；漏设无记忆强长上下文与 <code>ExpRAG</code> 基线。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="tcolorbox box-warn">
+    <div class="box-title">八大评测常见陷阱与排雷清单</div>
+    <p><strong>1. 静态回忆盲区</strong>：仅测显式提问回忆无法区分复杂记忆架构与极简检索，须补齐常驻应用型行为测试（<code>BRIDGE</code>）。<br/>
+    <strong>2. 先对话后标注的真值漂移</strong>：大模型自由生成对话后再人工或模型标真值极易出现算术和状态矛盾，须坚持 <code>GT-First</code> 确定性先建真值。<br/>
+    <strong>3. 模拟器剧透与换模型波动</strong>：<code>UserProxyBench</code> 揭露换模拟器波动 <code>15.2%</code>、满分轨迹 <code>24.4%</code> 含剧透，须用确定性状态机分级控制信息披露。<br/>
+    <strong>4. 盲猜蒙对计满分</strong>：不拆 <code>Earned</code> 与 <code>Inferred</code> 或不做反事实数值替换（<code>GroundEval</code>），会把碰巧猜对误算为真实能力。<br/>
+    <strong>5. 忽略无记忆强长上下文基线</strong>：<code>EvoMemBench</code> 证实简单任务加复杂记忆易掉分，任何记忆评测必设无记忆长上下文与 <code>ExpRAG</code> 对照。<br/>
+    <strong>6. 不过滤失效边引入隐性噪音</strong>：复现实测 <code>Zep-Default</code> 不滤旧边通过率直降 <code>9.1 pp</code>，状态更新类题目须严格核查旧值零泄漏。<br/>
+    <strong>7. 只看总分忽略机制归因</strong>：<code>PAST-Bench</code> 证实两框架可拿相同总增益而链路完整性截然不同，必须配对遥测机制分 <code>Mech</code>。<br/>
+    <strong>8. 同模型家族裁判自偏好与测试集污染</strong>：裁判应选用与生成器、被测模型不同厂商的基座，并引入确定性规则脚本与动态数据源定期刷新。</p>
+  </div>
+
+  <div class="tcolorbox box-summary">
+    <div class="box-title">本章小结</div>
+    <p>评测体系的价值不在刷出更高的表面总分，而在于精准暴露弱点、拆分误差来源并指引算法迭代。将“意图交互压力测试”与“记忆常驻应用及因果归因”有机结合，是当前智能体评测的核心方向。</p>
+  </div>
+</section>
+
+<section id="appendix" class="chapter">
+  <h2>附录：核心 Benchmark 与记忆架构文献速查索引</h2>
+  <p>本报告引用的主要公开 Benchmark、对话语料与记忆架构论文按分类汇总见表 10。</p>
+
+  <table class="compact-table">
+    <thead>
+      <tr>
+        <th style="width:18%;">名称</th>
+        <th style="width:12%;">年份 / 来源</th>
+        <th style="width:18%;">标识 / 代码仓</th>
+        <th style="width:14%;">类别</th>
+        <th style="width:38%;">核心定位与关键规模</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code>CLINC150</code></td><td>EMNLP 2019</td><td><code>arXiv:1909.02027</code></td><td>意图 / OOS</td><td>10 域 150 域内意图（4,500 测试）+ 1,000 近/远端域外</td></tr>
+      <tr><td><code>BANKING77</code></td><td>ACL 2020</td><td><code>arXiv:2003.04807</code></td><td>细粒度意图</td><td>金融单域 77 个高混淆细意图与小样本句向量检索</td></tr>
+      <tr><td><code>AGIF / GL-GIN</code></td><td>2020 / 2021</td><td><code>2004.10087 / 2106.01925</code></td><td>多意图 SLU</td><td><code>MixATIS / MixSNIPS</code> 多意图图交互与 11.88× 加速</td></tr>
+      <tr><td><code>MultiWOZ 2.4 / SGD</code></td><td>2021 / 2019</td><td><code>2104.00773 / 1909.05855</code></td><td>多轮 DST</td><td>多领域多轮状态追踪与零样本模式泛化</td></tr>
+      <tr><td><code>FusedChat</code></td><td>2021</td><td><code>arXiv:2109.04137</code></td><td>任务+闲聊</td><td>10,438 段对话（前置 44.7% / 后置 55.3%）跨模式指代</td></tr>
+      <tr><td><code>TACT</code></td><td>EMNLP 2025</td><td><code>HYU-NLP/TACT</code></td><td>任务+闲聊</td><td>MultiWOZ/SLURP 各 680 段双向 Switch/Recovery 切换</td></tr>
+      <tr><td><code>AbstentionBench</code></td><td>2025</td><td><code>arXiv:2506.09038</code></td><td>不可答拒答</td><td>20 子集 6 类拒答（含虚假前提、过时信息、上下文缺失）</td></tr>
+      <tr><td><code>IndirectRequests</code></td><td>COLING 2025</td><td><code>msamogh/indirect-requests</code></td><td>间接语用</td><td>453 条绕弯子诉求、5 类语言学策略与常识跨度标注</td></tr>
+      <tr><td><code>ClarifyMT-Bench</code></td><td>2025 / 2026</td><td><code>arXiv:2512.21120</code></td><td>多轮澄清</td><td>6,120 段对话：12 类细分歧义 × 6 类噪声模拟用户画像</td></tr>
+      <tr><td><code>ClarifyBench</code></td><td>2025</td><td><code>arXiv:2511.08798</code></td><td>工具消歧</td><td>615 文件工具调用结构化不确定性（工具/参数歧义）</td></tr>
+      <tr><td><code>UserBench</code></td><td>2025</td><td><code>arXiv:2507.22034</code></td><td>隐含偏好</td><td>TravelGym 671 任务，隐喻偏好与多轮逐步披露环境</td></tr>
+      <tr><td><code>RUT-Bench</code></td><td>2026</td><td><code>Miaow-Lab/RUT-Bench</code></td><td>不配合用户</td><td>1,638 条成对 stable/unstable 归因，7 类行为先验与共现</td></tr>
+      <tr><td><code>LostInConversation</code></td><td>2025</td><td><code>arXiv:2505.06120</code></td><td>多轮退化</td><td>627 条分片指令，5+4 规则释放，揭示多轮平均掉点 39%</td></tr>
+      <tr><td><code>C3-Bench (ZH/EN)</code></td><td>2025</td><td><code>tencent/C3-BenchMark</code></td><td>中文多轮</td><td>256 组 / 1,024 轮中英平行对话，统计指代/省略/句法差异</td></tr>
+      <tr><td><code>Hy-MultiTurn</code></td><td>2026</td><td><code>arXiv:2607.29196</code></td><td>长程多轮</td><td>40+ 轮对话 6 维理解（约束记忆/综合/对象定位/动作抑制）</td></tr>
+      <tr><td><code>LoCoMo / Plus</code></td><td>2024 / 2026</td><td><code>2402.17753 / 2602.10715</code></td><td>记忆基准</td><td>跨月因果事件图多会话对话；Plus 引入线索-触发语义脱钩</td></tr>
+      <tr><td><code>LongMemEval</code></td><td>ICLR 2025</td><td><code>arXiv:2410.10813</code></td><td>记忆基准</td><td>500 题 5 大长期记忆能力，揭示长上下文约 30% 性能衰减</td></tr>
+      <tr><td><code>PersonaMem-v3</code></td><td>2026</td><td><code>arXiv:2608.21381</code></td><td>记忆基准</td><td>200 真实用户 100 万+ 行为日志（95% 非对话），1,554 轨迹</td></tr>
+      <tr><td><code>CoALA</code></td><td>TMLR 2024</td><td><code>arXiv:2309.02427</code></td><td>记忆架构</td><td>确立工作记忆 + 情景/语义/程序三类长期记忆认知框架</td></tr>
+      <tr><td><code>Mem0 / Mem0g</code></td><td>2025</td><td><code>arXiv:2504.19413</code></td><td>记忆架构</td><td>滑窗抽取 + 四操作更新，图谱版软失效提升时间推理</td></tr>
+      <tr><td><code>Zep / Graphiti</code></td><td>2025</td><td><code>arXiv:2501.13956</code></td><td>记忆架构</td><td>三层双时态时序图谱 + 向量/BM25/BFS 三路检索</td></tr>
+      <tr><td><code>MIRIX-2.0</code></td><td>2026</td><td><code>arXiv:2611.12068</code></td><td>记忆架构</td><td>底表 + 多元超图防混淆，工具返回注入与原话子串核验</td></tr>
+      <tr><td><code>ReasoningBank</code></td><td>ICLR 2026</td><td><code>arXiv:2509.25140</code></td><td>程序记忆</td><td>成败双源高层策略蒸馏，Top-1 最优，成功步数降 30.9%</td></tr>
+      <tr><td><code>REM</code></td><td>NeurIPS 2026</td><td><code>arXiv:2610.27377</code></td><td>程序记忆</td><td>双层诊断/细节分离、受挫门控、单轮驱逐与强模型负迁移</td></tr>
+      <tr><td><code>Memp</code></td><td>ACL 2026</td><td><code>arXiv:2508.06433</code></td><td>程序记忆</td><td>双粒度工作流、跨模型迁移与低胜率（&lt;50%）动态淘汰</td></tr>
+      <tr><td><code>Memory-R1 / AgeMem</code></td><td>ACL 2026</td><td><code>2508.19828 / 2601.01885</code></td><td>RL 记忆</td><td>PPO/GRPO 写四操作+蒸馏；LTM/STM 统一 6 工具三阶段课程</td></tr>
+      <tr><td><code>BRIDGE</code></td><td>NeurIPS 2026</td><td><code>arXiv:2611.22179</code></td><td>记忆基准/架构</td><td>极简三原语省 17–154× Token、常驻应用能力反转与置顶诊断</td></tr>
+      <tr><td><code>Drift-Bench++</code></td><td>2026</td><td><code>arXiv:2609.38604</code></td><td>混合漂移</td><td>2,543 样本 11 缺陷 × 5 GDMS 画像、GRIP 诊断与 1.6 万线上验证</td></tr>
+      <tr><td><code>Evo-Memory</code></td><td>2025</td><td><code>arXiv:2511.20857</code></td><td>流式自进化</td><td>10 类任务流式化，ExpRAG 基线与 ReMem 在线剪枝抗噪</td></tr>
+      <tr><td><code>EvoMemBench</code></td><td>NeurIPS 2026</td><td><code>arXiv:2605.18421</code></td><td>四象限基准</td><td>回合内/跨回合 × 知识/执行 6 子集，15 方法对比强长上下文</td></tr>
+      <tr><td><code>PAST-Bench</code></td><td>2026</td><td><code>arXiv:2608.04003</code></td><td>因果归因</td><td>26 族 204 回合跨会话清空、成对消融 Δ 与机制分 Mech</td></tr>
+      <tr><td><code>τ-bench / τ²-bench</code></td><td>2024 / 2025</td><td><code>2406.12045 / 2506.07982</code></td><td>状态化交互</td><td>后台状态库验证、pass^k 一致性与用户-Agent 双端协同</td></tr>
+      <tr><td><code>GroundEval / RuVerBench</code></td><td>2026</td><td><code>2606.22737 / 2606.29920</code></td><td>证据与规则审计</td><td>反事实数值替换验依据对齐；确定性规则脚本验证复合约束</td></tr>
+      <tr><td><code>AutoBencher / DyVal / LiveBench</code></td><td>2024</td><td><code>2407.08351 / 2309.17167 / 2406.19314</code></td><td>动态防污染</td><td>弱点搜索、有向图控难度自动算真值与滚动数据源防污染</td></tr>
+    </tbody>
+  </table>
+</section>
+
+  </main>
+  <script>
+    function setTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      document.getElementById('btn-parchment').classList.toggle('active', t === 'parchment');
+      document.getElementById('btn-github').classList.toggle('active', t === 'github');
+    }
+  </script>
+</body>
+</html>
