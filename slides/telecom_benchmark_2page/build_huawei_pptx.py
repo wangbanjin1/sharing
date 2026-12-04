@@ -109,7 +109,7 @@ def render_hw_slide(sb: SlideBuilder, slide_data: dict, chapter: str, idx: int, 
                     sb.add_image(cur_x + 0.12, cur_y, w - 0.24, img_h, img_path)
                 cur_y += img_h + 0.10
             elif blk["type"] == "table":
-                reserve = 0.62 if has_finding else (1.35 if has_bullets else 0.12)
+                reserve = 0.62 if has_finding else (1.52 if has_bullets else 0.12)
                 rem_h = frame_y + frame_h - cur_y - reserve
                 clean_rows = [[strip_markers(c) for c in row] for row in blk["rows"]]
                 sb.add_table(
@@ -117,14 +117,14 @@ def render_hw_slide(sb: SlideBuilder, slide_data: dict, chapter: str, idx: int, 
                     headers=blk["headers"],
                     rows=clean_rows,
                     col_ratios=blk["widths"],
-                    font_pt=8.4 if not has_image else 8.8,
+                    font_pt=8.2 if not has_image else 8.5,
                     header_bg=HW_RED,
                 )
                 cur_y += rem_h + 0.08
             elif blk["type"] == "bullets":
                 bh = max(0.8, frame_y + frame_h - cur_y - 0.10)
                 paras = [
-                    {"runs": parse_runs(f"• {it}", 8.8, False, HW_INK), "spc_aft": 3.0, "line_spc": 115000}
+                    {"runs": parse_runs(f"• {it}", 8.4, False, HW_INK), "spc_aft": 2.5, "line_spc": 114000}
                     for it in blk["items"]
                 ]
                 sb.add_textbox(cur_x + 0.14, cur_y, w - 0.28, bh, paras, anchor="t", pad=(0.04, 0.02, 0.04, 0.02))
@@ -156,9 +156,15 @@ def main() -> None:
     # Avoid DeckBuilder adding duplicate footers
     out_pptx = OUT_DIR / f"{spec['title']}.pptx"
     deck.finalize_footers = lambda: None  # type: ignore[method-assign]
-    deck.save(out_pptx)
+    saved_pptx = out_pptx
+    try:
+        deck.save(out_pptx)
+    except PermissionError:
+        saved_pptx = OUT_DIR / f"{spec['title']}_aisf.pptx"
+        logger.warning("%s is currently open/locked; writing fallback PPTX -> %s", out_pptx.name, saved_pptx.name)
+        deck.save(saved_pptx)
     if LAVISH_DIR.exists():
-        shutil.copy2(out_pptx, LAVISH_DIR / "telecom_benchmark_2page_huawei_ppt.pptx")
+        shutil.copy2(saved_pptx, LAVISH_DIR / "telecom_benchmark_2page_huawei_ppt.pptx")
         logger.info("Synced PPTX to %s", LAVISH_DIR)
 
 

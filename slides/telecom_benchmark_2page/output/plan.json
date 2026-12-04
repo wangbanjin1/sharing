@@ -5,13 +5,7 @@
     "confidence": "high",
     "reason": "用户明确指定风格",
     "signals": {
-      "technical-project": [
-        {
-          "term": "技术项目",
-          "source": "request",
-          "weight": 4
-        }
-      ],
+      "technical-project": [],
       "insight-analysis": []
     },
     "reference": "references/technical-project-style.md",
