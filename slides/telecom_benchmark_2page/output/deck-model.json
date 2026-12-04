@@ -4,127 +4,15 @@
   "style": "technical-project",
   "slides": [
     {
-      "title": "评测数据集构建维度、故事线与影响因子梳理",
+      "title": "电信评测集维度设计思考与领域差异对比",
       "layout": "project-solution",
       "labels": [
         "挑战",
         "目标"
       ],
       "summary": [
-        "通用对话基准缺少网元单据底流、原生空值与套餐/基站硬边界，难测电信双源冲突与越界拒识短板。",
-        "建立故事线、意图表达与交互模式正交因子库及 4 模块 13 项最小必测体系，分开统计需记忆与无需记忆场景。"
-      ],
-      "panel_widths": [
-        1.34,
-        1.0
-      ],
-      "panels": [
-        {
-          "title": "4 模块 13 项最小必测维度与电信差异映射",
-          "class": "compact-table",
-          "blocks": [
-            {
-              "type": "table",
-              "widths": [
-                0.16,
-                0.18,
-                0.42,
-                0.24
-              ],
-              "headers": [
-                "模块",
-                "最小必测项",
-                "电信场景差异点与评测边界",
-                "核心指标与红线"
-              ],
-              "rows": [
-                [
-                  "生命周期\n白盒\nM1–M3",
-                  "M1 形成提取\nM2 状态演进\nM3 检索防噪",
-                  "静默网元单据底流 + 稀疏对话双源输入；滤除短时取消单/弱覆盖劣化单；原生 null 严禁回填",
-                  "提取 F1 / 更新准确\nRecall@K · MRR\nFRR / NIR 负干扰"
-                ],
-                [
-                  "记忆功能\n黑盒\nF1–F3",
-                  "F1 情景回溯\nF2 语义偏好\nF3 程序经验",
-                  "按 sub_app_id(开播/看播)与 cell_id 场景隔离；旧对话与近期单据冲突核实；场馆预热避错迁移",
-                  "EM · 场景保持率\nPER(蒙对判0)\nOCR 冗余追问率"
-                ],
-                [
-                  "意图闭环\n黑盒\nI1–I3",
-                  "I1 要素并发\nI2 语用路由\nI3 驳回收敛",
-                  "三要素模板(应用/时间算术一致/指标归一)；白名单与套餐 MOS 越界拦截；三大圈层 9 类电信 OOD",
-                  "EM · 咨询误执行\n9类OOD拒识\n追问槽位 F1"
-                ],
-                [
-                  "整体效能\n对照\nE1–E4",
-                  "E1 三组对照\nE2 稳 / E3 耗\nE4 留出增益",
-                  "No-Mem / Full-Mem / Oracle-Mem 剥离上下游损耗；E4 冻结两阶段检查点测留出净增益",
-                  "ΔEM · Oracle−Full\npass^k / pass@k\nΔTurns · ΔTokens"
-                ]
-              ]
-            },
-            {
-              "type": "text",
-              "class": "finding",
-              "text": "电信差异核心：非纯聊天问答，须同步守住“持续网元单据底流 + 原生空值拒猜 + 套餐/基站硬边界”。"
-            }
-          ]
-        },
-        {
-          "title": "故事线与影响因子正交体系（表 1 / 2 / 4）",
-          "class": "compact-table",
-          "blocks": [
-            {
-              "type": "table",
-              "widths": [
-                0.27,
-                0.73
-              ],
-              "headers": [
-                "正交因子表",
-                "电信领域核心变量与采样约束"
-              ],
-              "rows": [
-                [
-                  "表 1 故事线\n25 项因子",
-                  "跨度 {2周~6月} · 10~60 节点 · 单主线至 1+3 支线；单据与会话配比 {100:0 至 70:30}，含 4 种关系"
-                ],
-                [
-                  "步距与噪声\n难度分档",
-                  "证据至测试步距 {近<5 / 中5~15 / 远15~35}；噪声占比 {<20% / 20~50% / >50%}（取消/卡顿/并行单）"
-                ],
-                [
-                  "表 2 表达\n36 项因子",
-                  "业务/时间/参数 3 要素 × 6 层表达（标准、口语省略、间接吐槽、模糊指代、违规驳回、并发否定）"
-                ],
-                [
-                  "表 4 交互\n30 项事务",
-                  "1 轮直通、2~X 轮消歧、中途反问与改口清旧约束、域外闲聊 1~2 轮收口（K_ood=2 熔断不入库）"
-                ],
-                [
-                  "电信硬红线\n差异校验",
-                  "满足 end-start==duration；保留未观测维度拒猜边界；对话侧严禁泄露 cell_id / tai 基站编码"
-                ]
-              ]
-            }
-          ]
-        }
-      ],
-      "notes": {
-        "source": "slides/storyline_methodology/storyline_and_intent_unified_table.xlsx; long_term_memory_and_lifecycle_evaluation_draft.md; minimal_eval_alignment_with_aisf.xlsx"
-      }
-    },
-    {
-      "title": "双源混合数据集构建：当前构造方案与工程治理",
-      "layout": "project-progress",
-      "labels": [
-        "目标",
-        "进展"
-      ],
-      "summary": [
-        "以 300 真实网元单据画像为起点，确定性状态机算真值 + 外部 API 仅做口语润色，导出 eval_cases.jsonl 迁入黄区全量评测。",
-        "完成四阶段解耦流水线、300 画像物理隔离、三级求解标注及两级质检设计，130 人首轮构建 5~10 分钟、成本 ¥15~35。"
+        "通用 Agent 基准（LongMemEval / LoCoMo / τ-bench）以纯文本聊天问答为主，缺失[[网元单据底流]]、[[KQI/资费硬边界]]、跨渠道基站-地点对齐及[[原生空值拒猜]]，无法暴露电信保障系统“瞎猜下单、旧偏好篡改、越界放行”短板。",
+        "坚持“[[能力解耦、正负对称、架构无关]]”三原则：以「故事线 · 表达 · 交互」正交因子库支撑 [[4 模块 13 项最小必测体系]]，用 [[6:4 正负例]]、[[1:1 需/无需记忆]]及三组受控对照堵死盲目存记忆与蒙题捷径。"
       ],
       "panel_widths": [
         1.18,
@@ -132,85 +20,180 @@
       ],
       "panels": [
         {
-          "title": "GT-First 四阶段双轨构造流水线（内外网解耦）",
+          "title": "电信领域特点对比通用基准（5 大本质差异与评测红线）",
           "class": "compact-table",
           "blocks": [
             {
               "type": "table",
               "widths": [
-                0.25,
-                0.42,
-                0.33
+                0.16,
+                0.21,
+                0.63
               ],
               "headers": [
-                "构造阶段",
-                "核心机制与电信双源适配",
-                "输出与防失真保障"
+                "差异维度",
+                "通用记忆/对话基准",
+                "电信网络保障领域机理与评测硬红线"
               ],
               "rows": [
                 [
-                  "① 画像抽样\nprofile_sampler",
-                  "网元单据反推 300 画像，按主力应用、套餐与原生 null 比例聚类切分",
-                  "Dev 30 / Eval 60 / Held-out 40 + 预留 170，画像零重叠"
+                  "多源载体\n实体对齐",
+                  "单一纯文本聊天记录，场所与对象明说",
+                  "[[静默网元单据(≥65%]]，14字段仅含 cell_id/RTT/卡顿/流量) + 稀疏对话(仅地名) + [[3GPP Option 1 八字段]]半结构化；靠相近时段同软件共现完成[[基站-地点合账]]并清旧基站键"
                 ],
                 [
-                  "② 骨架真值\nstate_machine",
-                  "按 13 项配额与表 1 约束分配埋点；纯代码状态机推演期望记忆与意图",
-                  "真值不交大模型生成，根治时间算术错与漂移"
+                  "物理资费\n双重硬边界",
+                  "软性偏好为主，无物理参数与权限上限",
+                  "[[6 类业务 KQI 物理边界]](game无分辨率/openlive限1080P/meeting限720P/video限4K) + [[三档套餐 MOS 基线]](标准2.5/黄金4.0/钻石4.5) + [[时长算术自洽]]，超限须协商降档"
                 ],
                 [
-                  "③ 双轨渲染\ndual_renderer",
-                  "单据纯规则生成（保 null 与可控噪声）；对话外部 API 并发润色",
-                  "风格卡 + 套话黑名单；哈希缓存支持秒级增量重跑"
+                  "原生空值\n交互演进",
+                  "槽位多可推导或静态单轮问答",
+                  "真实网元[[原生 null 严禁回填]]；按 [[0 次冷启(必追问) → 1–2 次初熟(轻确认) → 4–6 次熟客(极简直出)]] 模拟动态交互演变，[[冷启动蒙对强判 EM=0]]"
                 ],
                 [
-                  "④ 质检导出\nqc_exporter",
-                  "100% 规则全检（算术/白名单/防泄露/null）+ 向量去重(>0.88)",
-                  "缺口补采；导出 eval_cases.jsonl 迁黄区本地评测"
+                  "噪声污染\n负干扰拆解",
+                  "侧重正向召回，少测误注入与经验滥用",
+                  "拦截 1–4 分钟误触短单、弱覆盖被动降质单、无关并行单与“先问问暂不开”未执行咨询；拆分[[无关注入率(FRR)]]与[[篡改致错率(NIR)]]，程序经验硬挂[[禁用边界与作废状态]]"
+                ],
+                [
+                  "邻近域外\n抗压收口",
+                  "泛闲聊拒答为主，缺少邻近行业混淆项",
+                  "细拆 [[4 大类 16 小类电信域外]](越权代办、家宽Wi-Fi/话费/政企专线、手机发烫/第三方会员等伪网络症状、未来预测与虚假前提) + [[C1–C7 收口]](跑题不丢槽、[[≤2轮熔断零入库]])"
                 ]
               ]
             },
             {
               "type": "text",
               "class": "finding",
-              "text": "内外网解耦：单据与真值零 LLM 失真，外部仅润色口语，迁黄区零外费全量评测。"
+              "text": "领域判断：通用集测“聊得通”，电信集测“[[查得准、守物理与资费边界、空值不乱猜、有记忆不负干扰]]”，须将领域硬边界前置为真值红线。"
             }
           ]
         },
         {
-          "title": "分集配比、求解分级与工程成本治理",
+          "title": "维度设计思考与 4 模块 13 项最小必测体系",
           "class": "compact-table",
           "blocks": [
             {
               "type": "table",
               "widths": [
-                0.29,
-                0.71
+                0.19,
+                0.22,
+                0.59
               ],
               "headers": [
-                "治理维度",
-                "量化设计口径与电信落地约束"
+                "评测模块",
+                "最小必测项",
+                "子表 3 内容建模映射与核心判分红线"
               ],
               "rows": [
                 [
-                  "全局配比与\n覆盖闭环",
-                  "需用与无需记忆 1:1；单维度正负 6:4；Eval 集 13 项每项 30~50 评测点，导出前校验缺口补采"
+                  "过程白盒\nM1–M3",
+                  "M1 形成提取\nM2 演化更新\nM3 检索防噪",
+                  "提取查全与[[伪意图误写率]]；显式覆写、TTL 回退与[[旧偏好残留率]]；端到端与已入库双口径 Recall@K / MRR 及 [[FRR / NIR]] 负干扰"
                 ],
                 [
-                  "三类求解分级\nsolver_tier",
-                  "rule（单据入库/硬校验）· small_model（常规补参/域外收口）· large_model（间接语用/并发否定/冲突改口/避错）"
+                  "三层记忆\nF1–F3",
+                  "F1 情景回溯\nF2 语义偏好\nF3 程序经验",
+                  "对齐 [[1+4+3 项]]：情景 4 类指代防误召 / 个性化表达(含近义与一词多境)、分域偏好、演化回退与拒猜 / 按需路由、闭合澄清与[[避错禁用边界]]"
                 ],
                 [
-                  "E4 阶段留出\nHeld-out 40人",
-                  "冻结阶段 1(C1) 与阶段 2(C2) 检查点，同一批留出新任务设 4 类正向 + 2 类反例，测净增益 ΔEM"
+                  "意图闭环\nI1–I3",
+                  "I1 要素并发\nI2 语用路由\nI3 驳回收敛",
+                  "复杂句法与并发否定防混淆、间接暗示与[[假设咨询禁执行]]、16 类域外与中途改口清旧约束；[[全量题(含单轮)配模拟用户]]测收敛轮数"
                 ],
                 [
-                  "成本与耗时\n内外网解耦",
-                  "确定性模块 <10s；外部 API 15~25 并发建 130 人约 5~10 min（¥0.10~0.25/人，全量 ¥15~35）；黄区零外费"
+                  "整体效能\nE1–E4",
+                  "E1 三组对照\nE2 稳 / E3 耗\nE4 积累增益",
+                  "[[No-Mem / Full / Oracle]] 剥离上下游损耗；[[pass^k]] 控高方差稳定性；配对算 ΔTurns / ΔTokens；E4 测中途与期末[[留出净增益 ΔEM]]"
+                ]
+              ]
+            },
+            {
+              "type": "bullets",
+              "items": [
+                "[[正交解耦不堆题]]：故事线 25 因子 · 表达 36 因子 · 交互模式(I1–I3) 正交组合，有限题量覆盖复杂长尾",
+                "[[对称对照堵捷径]]：全局需/无需记忆 1:1、正负例 6:4、冷启蒙对判 0，防止“盲目存记忆/乱注入/靠猜压轮次”",
+                "[[架构无关客观快照]]：标准快照只记各时刻客观事实与频次档位，不绑死向量/图谱/SQL 任一记忆实现"
+              ]
+            }
+          ]
+        }
+      ],
+      "notes": {
+        "source": "slides/storyline_methodology/storyline_and_intent_unified_table.xlsx (Sheet 1-5); minimal_eval_alignment_with_aisf.xlsx; mem_system/docs/记忆建模.md"
+      }
+    },
+    {
+      "title": "评测集核心构造算法与实测数据特征验证",
+      "layout": "project-progress",
+      "labels": [
+        "目标",
+        "进展"
+      ],
+      "summary": [
+        "按“[[活跃度分层 → 最大余额配额与反向派题 → 记忆蓝图先行再落三类载体 → 反向一致性核验与物理隔离]]”五步构造，[[单向流式写入 + 只读插考]]，零倒带。",
+        "小样本实跑（smoke_6_real_v11：6 户 59 会话，API 成本 [[¥0.15]]）实现 [[10/10 维零缺口]]、[[0 确定性硬错]]、[[0 重载泄题]]、双模态 [[69.5%/30.5%]] 命中、异构盲审 [[4.93/5.0]]。"
+      ],
+      "panel_widths": [
+        1.66,
+        1.0
+      ],
+      "panels": [
+        {
+          "title": "五步核心构造算法与防失真闭环（draw.io 矢量架构图）",
+          "class": "image-panel",
+          "blocks": [
+            {
+              "type": "image",
+              "path": "C:\\lianjieagent\\sharing\\slides\\telecom_benchmark_2page\\construction_algo_diagram.png",
+              "alt": "Five-step benchmark construction algorithm flowchart from activity tiering and largest-remainder quota to memory-first blueprint, reverse consistency QC, and streaming read-only evaluation",
+              "height": 448,
+              "source": {
+                "url": "local:slides/excalidraw_notes/drawio/telecom_benchmark_construction_algo.drawio.svg",
+                "revision": "v3.2-blueprint",
+                "figure": "telecom_benchmark_construction_algo.drawio.svg"
+              }
+            }
+          ]
+        },
+        {
+          "title": "实测维度覆盖与特征（smoke_6_real_v11）",
+          "class": "image-panel compact-table",
+          "blocks": [
+            {
+              "type": "image",
+              "path": "C:\\lianjieagent\\sharing\\slides\\telecom_benchmark_2page\\smoke_v11_coverage_bar.png",
+              "alt": "Bar chart of 10 Stage-B evaluation dimensions showing primary and expanded coverage in smoke_6_real_v11",
+              "height": 208,
+              "source": {
+                "url": "local:hybrid_memory_data/runs/smoke_6_real_v11/qc_report.json",
+                "revision": "smoke_6_real_v11",
+                "figure": "three_granularity.granularity_1_dimensions"
+              }
+            },
+            {
+              "type": "table",
+              "widths": [
+                0.27,
+                0.73
+              ],
+              "headers": [
+                "实测特征",
+                "smoke_6_real_v11 实跑指标与全量演进"
+              ],
+              "rows": [
+                [
+                  "配比双模态",
+                  "单据 [[76.5%]](≥65%) · 记忆 47.5% · 正例 57.6% · 复合 55.9% · 口语/3GPP [[69.5%/30.5%]]"
                 ],
                 [
-                  "人工介入\n1.5~2 人天",
-                  "仅介入 3 节点：规范定标(0.5天) → 5~10 人小样本验收回修生成器(0.5天) → Held-out 终审(0.5~1天)"
+                  "质量与成本",
+                  "[[硬错 0 · 重载泄题 0]] · 去重重写 47 处 · 异构盲审 [[4.93/5.0]] · 6 户成本 [[¥0.15]]"
+                ],
+                [
+                  "全量演进",
+                  "推进 9 项重构（因子联动、[[6+1 语义蓝图切片]]、[[全题模拟器]]、流式插考）后产全量集"
                 ]
               ]
             }
@@ -218,7 +201,7 @@
         }
       ],
       "notes": {
-        "source": "slides/excalidraw_notes/architecture/混合数据融合流水线设计.md; 评测系统模块化设计.md"
+        "source": "slides/excalidraw_notes/drawio/telecom_benchmark_construction_algo.drawio.svg; hybrid_memory_data/runs/smoke_6_real_v11/run_summary.json & qc_report.json"
       }
     }
   ],
