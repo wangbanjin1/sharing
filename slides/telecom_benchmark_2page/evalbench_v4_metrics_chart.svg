@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640px" height="310px" viewBox="0 0 640 310" style="background:#ffffff;">
+<rect x="0" y="0" width="640" height="310" fill="#FFFFFF"/>
+<rect x="9" y="8" width="148" height="62" rx="5" fill="#FFFFFF" stroke="#111111" stroke-width="1.6"/>
+<rect x="9" y="8" width="148" height="5" rx="2" fill="#C00000"/>
+<text x="83.0" y="40" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="20" font-weight="700" fill="#C00000">25 / 25</text>
+<text x="83.0" y="61" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12" font-weight="700" fill="#555555">记忆评测细项</text>
+<rect x="167" y="8" width="148" height="62" rx="5" fill="#FFFFFF" stroke="#111111" stroke-width="1.6"/>
+<rect x="167" y="8" width="148" height="5" rx="2" fill="#111111"/>
+<text x="241.0" y="40" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="20" font-weight="700" fill="#111111">16 / 17</text>
+<text x="241.0" y="61" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12" font-weight="700" fill="#555555">意图表达细项</text>
+<rect x="325" y="8" width="148" height="62" rx="5" fill="#FFFFFF" stroke="#111111" stroke-width="1.6"/>
+<rect x="325" y="8" width="148" height="5" rx="2" fill="#C00000"/>
+<text x="399.0" y="40" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="20" font-weight="700" fill="#C00000">21 / 21</text>
+<text x="399.0" y="61" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12" font-weight="700" fill="#555555">交互模式覆盖</text>
+<rect x="483" y="8" width="148" height="62" rx="5" fill="#FFFFFF" stroke="#111111" stroke-width="1.6"/>
+<rect x="483" y="8" width="148" height="5" rx="2" fill="#C00000"/>
+<text x="557.0" y="40" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="20" font-weight="700" fill="#C00000">30 / 57</text>
+<text x="557.0" y="61" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12" font-weight="700" fill="#555555">人工已复核(0问题)</text>
+<text x="10" y="96" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#111111">首批最小集（batch_01_minimal_6u · 6 户 57 题）实测占比对比目标</text>
+<text x="630" y="96" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.5" fill="#555555">竖线 = 目标基线 · 红硬错 0 · 泄题 0</text>
+<text x="116" y="127" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">网元单据占比</text>
+<rect x="126" y="114" width="344" height="17" rx="3" fill="#EBECEF" stroke="#CCCCCC" stroke-width="0.8"/>
+<rect x="126" y="114" width="274.5" height="17" rx="3" fill="#C00000"/>
+<line x1="349.6" y1="111" x2="349.6" y2="134" stroke="#111111" stroke-width="2.2"/>
+<text x="480" y="127" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="13" font-weight="700" fill="#C00000">79.8%</text>
+<text x="630" y="127" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.8" fill="#555555">(目标 ≥65%)</text>
+<text x="116" y="159" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">自然语言输入</text>
+<rect x="126" y="146" width="344" height="17" rx="3" fill="#EBECEF" stroke="#CCCCCC" stroke-width="0.8"/>
+<rect x="126" y="146" width="241.5" height="17" rx="3" fill="#222222"/>
+<line x1="366.8" y1="143" x2="366.8" y2="166" stroke="#111111" stroke-width="2.2"/>
+<text x="480" y="159" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">70.2%</text>
+<text x="630" y="159" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.8" fill="#555555">(目标 70%)</text>
+<text x="116" y="191" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">正向样例占比</text>
+<rect x="126" y="178" width="344" height="17" rx="3" fill="#EBECEF" stroke="#CCCCCC" stroke-width="0.8"/>
+<rect x="126" y="178" width="205.4" height="17" rx="3" fill="#222222"/>
+<line x1="332.4" y1="175" x2="332.4" y2="198" stroke="#111111" stroke-width="2.2"/>
+<text x="480" y="191" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">59.7%</text>
+<text x="630" y="191" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.8" fill="#555555">(目标 60%)</text>
+<text x="116" y="223" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">一题多考占比</text>
+<rect x="126" y="210" width="344" height="17" rx="3" fill="#EBECEF" stroke="#CCCCCC" stroke-width="0.8"/>
+<rect x="126" y="210" width="187.1" height="17" rx="3" fill="#222222"/>
+<line x1="315.2" y1="207" x2="315.2" y2="230" stroke="#111111" stroke-width="2.2"/>
+<text x="480" y="223" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">54.4%</text>
+<text x="630" y="223" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.8" fill="#555555">(目标 55%)</text>
+<text x="116" y="255" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">需记忆题占比</text>
+<rect x="126" y="242" width="344" height="17" rx="3" fill="#EBECEF" stroke="#CCCCCC" stroke-width="0.8"/>
+<rect x="126" y="242" width="151.0" height="17" rx="3" fill="#222222"/>
+<line x1="298.0" y1="239" x2="298.0" y2="262" stroke="#111111" stroke-width="2.2"/>
+<text x="480" y="255" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">43.9%</text>
+<text x="630" y="255" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.8" fill="#555555">(目标 50%)</text>
+<text x="116" y="287" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="13" font-weight="700" fill="#111111">半结构化输入</text>
+<rect x="126" y="274" width="344" height="17" rx="3" fill="#EBECEF" stroke="#CCCCCC" stroke-width="0.8"/>
+<rect x="126" y="274" width="102.5" height="17" rx="3" fill="#C00000"/>
+<line x1="229.2" y1="271" x2="229.2" y2="294" stroke="#111111" stroke-width="2.2"/>
+<text x="480" y="287" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="13" font-weight="700" fill="#C00000">29.8%</text>
+<text x="630" y="287" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.8" fill="#555555">(目标 30%)</text>
+</svg>

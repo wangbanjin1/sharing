@@ -10,7 +10,11 @@ import shutil
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "benchmark_insights" / "scripts"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from build_backup_slide import add_bw_table, render_backup2_pptx, render_backup_pptx
+from native_algo_pptx import add_native_six_step_diagram
 from pptx_engine import DeckBuilder, SlideBuilder, emu
+from render_evalbench_chart import add_native_evalbench_chart
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
@@ -86,11 +90,11 @@ def render_hw_slide(sb: SlideBuilder, slide_data: dict, chapter: str, idx: int, 
 
     for panel, pw in zip(slide_data["panels"], p_widths):
         w = avail_w * (pw / total_pw)
-        sb.add_rect(cur_x, frame_y, w, frame_h, fill="FFFFFF", line_color=HW_LINE, line_pt=1.0)
+        sb.add_rect(cur_x, frame_y, w, frame_h, fill="FFFFFF", line_color=HW_INK, line_pt=1.0)
         title_txt = panel["title"]
-        title_w = min(w - 0.24, max(2.2, len(title_txt) * 0.175))
-        sb.add_textbox(cur_x + 0.16, frame_y - 0.15, title_w, 0.28, [
-            {"runs": [(title_txt, 12.5, True, HW_INK)], "spc_aft": 0.0}
+        title_w = min(w - 0.20, max(2.2, len(title_txt) * 0.175))
+        sb.add_textbox(cur_x + 0.14, frame_y - 0.15, title_w, 0.28, [
+            {"runs": [(title_txt, 12.0, True, HW_RED)], "spc_aft": 0.0}
         ], fill="FFFFFF", anchor="ctr", pad=(0.05, 0.0, 0.05, 0.0))
 
         blocks = panel["blocks"]
@@ -105,20 +109,22 @@ def render_hw_slide(sb: SlideBuilder, slide_data: dict, chapter: str, idx: int, 
                     img_h = frame_h - 0.34
                 else:
                     img_h = min(2.35, float(blk.get("height", 212)) / 96.0)
-                if img_path.exists():
+                if img_path.name == "construction_algo_diagram.png":
+                    add_native_six_step_diagram(sb, cur_x + 0.10, cur_y, w - 0.20, img_h)
+                elif img_path.name == "evalbench_v4_metrics_chart.png":
+                    add_native_evalbench_chart(sb, cur_x + 0.08, cur_y, w - 0.16, img_h)
+                elif img_path.exists():
                     sb.add_image(cur_x + 0.12, cur_y, w - 0.24, img_h, img_path)
                 cur_y += img_h + 0.10
             elif blk["type"] == "table":
-                reserve = 0.62 if has_finding else (1.52 if has_bullets else 0.12)
+                reserve = 0.64 if has_finding else (1.52 if has_bullets else 0.12)
                 rem_h = frame_y + frame_h - cur_y - reserve
-                clean_rows = [[strip_markers(c) for c in row] for row in blk["rows"]]
-                sb.add_table(
-                    cur_x + 0.12, cur_y, w - 0.24, max(1.4, rem_h),
+                add_bw_table(
+                    sb, cur_x + 0.10, cur_y, w - 0.20, max(1.4, rem_h),
                     headers=blk["headers"],
-                    rows=clean_rows,
+                    rows=blk["rows"],
                     col_ratios=blk["widths"],
-                    font_pt=8.2 if not has_image else 8.5,
-                    header_bg=HW_RED,
+                    font_pt=8.1 if len(blk["rows"]) >= 5 else 8.2,
                 )
                 cur_y += rem_h + 0.08
             elif blk["type"] == "bullets":
@@ -159,13 +165,42 @@ def main() -> None:
     saved_pptx = out_pptx
     try:
         deck.save(out_pptx)
-    except PermissionError:
-        saved_pptx = OUT_DIR / f"{spec['title']}_aisf.pptx"
+    except (PermissionError, OSError):
+        saved_pptx = OUT_DIR / f"{spec['title']}_latest.pptx"
         logger.warning("%s is currently open/locked; writing fallback PPTX -> %s", out_pptx.name, saved_pptx.name)
         deck.save(saved_pptx)
     if LAVISH_DIR.exists():
-        shutil.copy2(saved_pptx, LAVISH_DIR / "telecom_benchmark_2page_huawei_ppt.pptx")
-        logger.info("Synced PPTX to %s", LAVISH_DIR)
+        try:
+            shutil.copy2(saved_pptx, LAVISH_DIR / "telecom_benchmark_2page_huawei_ppt.pptx")
+            logger.info("Synced PPTX to %s", LAVISH_DIR)
+        except (PermissionError, OSError):
+            logger.warning("Lavish PPTX is currently locked; skipping sync")
+
+    # Also export a 4-page complete deck (2 main pages + 2 Backup pages: factor matrix + USER_004 sample)
+    full4 = DeckBuilder(TEMPLATE_PPTX)
+    for idx, sdata in enumerate(slides, start=1):
+        sb4 = full4.new_slide(bg_color="FFFFFF")
+        render_hw_slide(sb4, sdata, spec.get("chapter", "技术项目风格"), idx, len(slides))
+    render_backup_pptx(full4.new_slide(bg_color="FFFFFF"), footer_label="Backup 01    Huawei Confidential")
+    render_backup2_pptx(full4.new_slide(bg_color="FFFFFF"), footer_label="Backup 02    Huawei Confidential")
+    full4.finalize_footers = lambda: None  # type: ignore[method-assign]
+    full4_out = OUT_DIR / f"{spec['title']}_含2页附录4页完整版.pptx"
+    try:
+        full4.save(full4_out)
+        logger.info("Saved 4-page complete editable PPTX -> %s", full4_out.name)
+    except (PermissionError, OSError):
+        full4_alt = OUT_DIR / f"{spec['title']}_含2页附录4页完整版_latest.pptx"
+        full4.save(full4_alt)
+        logger.warning("%s is currently open/locked; saved -> %s", full4_out.name, full4_alt.name)
+
+    # Also export a standalone 1-page full-canvas editable diagram PPTX for direct copy-paste into any deck
+    solo = DeckBuilder(TEMPLATE_PPTX)
+    solo_sb = solo.new_slide(bg_color="FFFFFF")
+    add_native_six_step_diagram(solo_sb, 0.45, 0.38, 12.43, 6.74)
+    solo.finalize_footers = lambda: None  # type: ignore[method-assign]
+    solo_out = OUT_DIR / "六步核心构造算法_可编辑矢量图.pptx"
+    solo.save(solo_out)
+    logger.info("Saved standalone editable vector diagram PPTX -> %s", solo_out.name)
 
 
 if __name__ == "__main__":

@@ -33,11 +33,13 @@ DENSE_CSS = """<style id="telecom-dense-polish">
 .pair strong { width: 38px !important; font-size: 16px !important; padding: 6px !important; letter-spacing: 3px !important; }
 .pair p { font-size: 14.8px !important; line-height: 1.42 !important; margin: 8px 11px !important; }
 .body-grid { margin-top: 18px !important; gap: 18px !important; height: 492px !important; }
-.frame { padding: 17px 14px 10px !important; }
-.frame h2 { top: -13px !important; font-size: 17.5px !important; line-height: 24px !important; padding: 0 7px !important; }
-.compact-table th { padding: 5px 7px !important; font-size: 13.5px !important; line-height: 1.28 !important; }
-.compact-table td { padding: 5px 7px !important; font-size: 13.2px !important; line-height: 1.32 !important; }
-.compact-table .finding { font-size: 13.6px !important; line-height: 1.38 !important; margin: 8px 0 4px !important; padding-left: 10px !important; }
+.frame { padding: 17px 14px 10px !important; border-color: #111111 !important; }
+.frame h2 { top: -13px !important; font-size: 16.5px !important; line-height: 24px !important; padding: 0 7px !important; color: #C00000 !important; }
+.compact-table table { border-collapse: collapse !important; border: 1.4px solid #111111 !important; }
+.compact-table th { padding: 5px 7px !important; font-size: 13px !important; line-height: 1.28 !important; background: #FFFFFF !important; color: #111111 !important; border: 1px solid #111111 !important; border-top: 1.6px solid #111111 !important; border-bottom: 1.6px solid #111111 !important; font-weight: 700 !important; }
+.compact-table td { padding: 5px 7px !important; font-size: 12.6px !important; line-height: 1.34 !important; background: #FFFFFF !important; color: #111111 !important; border: 1px solid #111111 !important; }
+.compact-table tbody tr:last-child td { border-bottom: 1.6px solid #111111 !important; }
+.compact-table .finding { font-size: 13px !important; line-height: 1.38 !important; margin: 8px 0 4px !important; padding-left: 10px !important; color: #111111 !important; }
 .compact-table ul { padding-left: 18px !important; margin: 8px 0 2px !important; font-size: 13.2px !important; line-height: 1.38 !important; }
 .compact-table li { margin-bottom: 5px !important; }
 .hl { color: #C00000 !important; font-weight: 700 !important; }
