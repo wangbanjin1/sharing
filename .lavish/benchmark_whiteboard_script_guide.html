@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="parchment" data-mode="all" data-practice="off">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>架构师白板手书 + 口述解释全量指南 — 联接保障 Agent 评测与自进化体系</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #FBF7F0;
+      --bg-card: #FFFDF8;
+      --bg-subtle: #F2ECE1;
+      --wb-bg: #FFFEFB;
+      --wb-grid: rgba(160, 145, 120, 0.14);
+      --border: #E2D8C5;
+      --border-strong: #C5B69C;
+      --text-main: #221D18;
+      --text-muted: #5C5144;
+      --text-soft: #7E7162;
+      --pen-black: #1E1E1E;
+      --pen-red: #B8251E;
+      --pen-red-bg: #FCECEB;
+      --pen-blue: #1B5288;
+      --pen-blue-bg: #EEF5FC;
+      --pen-green: #1C6635;
+      --pen-green-bg: #EDF8F0;
+      --pen-amber: #7C5109;
+      --pen-amber-bg: #FDF5E4;
+      --shadow: 0 2px 10px rgba(45, 34, 20, 0.06);
+      --font-sans: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+      --font-hand: "KaiTi", "STKaiti", "LXGW WenKai", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "Cascadia Code", "Consolas", monospace;
+    }
+
+    html[data-theme="github"] {
+      --bg-page: #F6F8FA;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F3F5F7;
+      --wb-bg: #FFFFFF;
+      --wb-grid: rgba(175, 184, 193, 0.22);
+      --border: #D0D7DE;
+      --border-strong: #AFB8C1;
+      --text-main: #1F2328;
+      --text-muted: #57606A;
+      --text-soft: #6E7781;
+      --pen-black: #1F2328;
+      --pen-red: #CF222E;
+      --pen-red-bg: #FFEBE9;
+      --pen-blue: #0969DA;
+      --pen-blue-bg: #DDF4FF;
+      --pen-green: #116329;
+      --pen-green-bg: #DAFBE1;
+      --pen-amber: #6F4E00;
+      --pen-amber-bg: #FFF8C5;
+      --shadow: 0 1px 6px rgba(31, 35, 40, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.72;
+      font-size: 14.8px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 11px 20px 0;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 9px;
+    }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 18.5px;
+      font-weight: 700;
+    }
+    .title-wrap p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .controls {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .ctrl-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ctrl-btn:hover { border-color: var(--pen-red); color: var(--pen-red); }
+    .ctrl-btn.active { background: var(--pen-red); border-color: var(--pen-red); color: #FFFFFF; }
+
+    .step-bar {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+    .step-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2.5px solid transparent;
+      white-space: nowrap;
+    }
+    .step-tab:hover { color: var(--text-main); }
+    .step-tab.active { color: var(--pen-red); border-bottom-color: var(--pen-red); }
+
+    .container {
+      max-width: 1320px;
+      margin: 20px auto 56px;
+      padding: 0 20px;
+    }
+
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 15px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .pen-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .scene {
+      margin-bottom: 26px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    html[data-mode="step"] .scene { display: none; }
+    html[data-mode="step"] .scene.active { display: block; }
+
+    .scene-header {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .scene-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .scene-meta {
+      font-size: 12.2px;
+      font-weight: 600;
+      color: var(--pen-red);
+      background: var(--pen-red-bg);
+      border: 1px solid rgba(184, 37, 30, 0.25);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 47% 53%;
+      min-height: 220px;
+    }
+    @media (max-width: 960px) {
+      .split { grid-template-columns: 1fr; }
+    }
+
+    /* Left: Whiteboard handwriting canvas */
+    .wb-pane {
+      background-color: var(--wb-bg);
+      background-image:
+        linear-gradient(to right, var(--wb-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--wb-grid) 1px, transparent 1px);
+      background-size: 22px 22px;
+      border-right: 2px dashed var(--border-strong);
+      padding: 16px 18px;
+      position: relative;
+    }
+    @media (max-width: 960px) {
+      .wb-pane { border-right: none; border-bottom: 2px dashed var(--border-strong); }
+    }
+    .pane-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    .tag-wb {
+      background: var(--pen-blue-bg);
+      color: var(--pen-blue);
+      border: 1px solid rgba(27, 82, 136, 0.25);
+    }
+    .tag-talk {
+      background: var(--pen-red-bg);
+      color: var(--pen-red);
+      border: 1px solid rgba(184, 37, 30, 0.25);
+    }
+
+    .hand {
+      font-family: var(--font-hand);
+      font-size: 15.6px;
+      line-height: 1.68;
+      color: var(--pen-black);
+    }
+    .hand-box {
+      border: 1.8px solid var(--pen-black);
+      border-radius: 8px;
+      padding: 9px 12px;
+      background: rgba(255, 255, 255, 0.88);
+      margin: 8px 0;
+    }
+    .hand-box.red { border-color: var(--pen-red); background: var(--pen-red-bg); }
+    .hand-box.blue { border-color: var(--pen-blue); background: var(--pen-blue-bg); }
+    .hand-box.green { border-color: var(--pen-green); background: var(--pen-green-bg); }
+    .hand-box.amber { border-color: var(--pen-amber); background: var(--pen-amber-bg); }
+    .hand-box.dashed { border-style: dashed; }
+
+    .p-red { color: var(--pen-red); font-weight: 700; }
+    .p-blue { color: var(--pen-blue); font-weight: 700; }
+    .p-green { color: var(--pen-green); font-weight: 700; }
+    .p-amber { color: var(--pen-amber); font-weight: 700; }
+    .strike { text-decoration: line-through; color: var(--text-soft); }
+
+    .wb-arrow {
+      text-align: center;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--pen-black);
+      margin: 4px 0;
+    }
+    .wb-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin: 7px 0;
+    }
+    @media (max-width: 600px) {
+      .wb-row { grid-template-columns: 1fr; }
+    }
+    .wb-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 7px 0;
+    }
+    .wb-node {
+      border: 1.6px solid var(--pen-black);
+      border-radius: 6px;
+      padding: 4px 9px;
+      background: #FFFFFF;
+      font-size: 14px;
+    }
+    .wb-node.red { border-color: var(--pen-red); background: var(--pen-red-bg); color: var(--pen-red); font-weight: 700; }
+    .wb-node.blue { border-color: var(--pen-blue); background: var(--pen-blue-bg); color: var(--pen-blue); font-weight: 700; }
+    .wb-node.green { border-color: var(--pen-green); background: var(--pen-green-bg); color: var(--pen-green); font-weight: 700; }
+
+    .wb-quote {
+      display: block;
+      font-size: 13.8px;
+      color: var(--pen-blue);
+      margin-top: 2px;
+      padding-left: 8px;
+      border-left: 2.5px solid var(--pen-blue);
+    }
+    .wb-list {
+      margin: 4px 0;
+      padding-left: 18px;
+    }
+    .wb-list li { margin: 4px 0; }
+
+    /* Right: Spoken explanation pane */
+    .talk-pane {
+      padding: 16px 20px;
+      background: var(--bg-card);
+      transition: filter 0.2s ease, opacity 0.2s ease;
+    }
+    html[data-practice="on"] .talk-body {
+      filter: blur(6px);
+      opacity: 0.22;
+      user-select: none;
+      cursor: pointer;
+    }
+    html[data-practice="on"] .talk-pane:hover .talk-body {
+      filter: none;
+      opacity: 1;
+    }
+    .practice-hint {
+      display: none;
+      font-size: 12px;
+      color: var(--pen-amber);
+      background: var(--pen-amber-bg);
+      border: 1px solid rgba(124, 81, 9, 0.25);
+      border-radius: 5px;
+      padding: 3px 8px;
+      margin-left: 8px;
+    }
+    html[data-practice="on"] .practice-hint { display: inline-block; }
+
+    .cue {
+      font-size: 12.8px;
+      font-weight: 700;
+      color: var(--pen-blue);
+      margin: 10px 0 4px;
+    }
+    .cue:first-child { margin-top: 2px; }
+
+    .script-block {
+      background: var(--bg-subtle);
+      border-left: 3.5px solid var(--pen-red);
+      border-radius: 0 7px 7px 0;
+      padding: 10px 13px;
+      margin: 6px 0 11px;
+      font-size: 14.3px;
+    }
+    .script-block p { margin: 5px 0; }
+    .script-block p:first-child { margin-top: 0; }
+    .script-block p:last-child { margin-bottom: 0; }
+
+    .explain-ul {
+      margin: 6px 0 10px;
+      padding-left: 19px;
+      font-size: 14px;
+    }
+    .explain-ul li { margin: 5px 0; }
+
+    .qa-mini {
+      background: var(--pen-amber-bg);
+      border: 1px solid rgba(124, 81, 9, 0.28);
+      border-radius: 7px;
+      padding: 9px 12px;
+      margin-top: 10px;
+      font-size: 13.5px;
+    }
+    .qa-mini strong { color: var(--pen-amber); }
+
+    .appendix-body {
+      padding: 16px 20px 18px;
+      background: var(--bg-card);
+    }
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.2px;
+      line-height: 1.58;
+      background: var(--bg-card);
+    }
+    .summary-table th, .summary-table td {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .summary-table thead th {
+      background: var(--bg-subtle);
+      border-top: 2px solid var(--pen-black);
+      border-bottom: 1.5px solid var(--pen-black);
+      font-weight: 700;
+      font-size: 12.8px;
+    }
+    .summary-table tbody tr:last-child td {
+      border-bottom: 2px solid var(--pen-black);
+    }
+    .summary-table .grp-cell {
+      background: var(--pen-blue-bg);
+      color: var(--pen-blue);
+      font-weight: 700;
+      text-align: center;
+      vertical-align: middle;
+      border-right: 1px solid var(--border);
+    }
+    .summary-table .drop-row td {
+      background: var(--pen-red-bg);
+    }
+    .summary-table .drop-tag {
+      color: var(--pen-red);
+      font-weight: 700;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 4px;
+      color: var(--text-main);
+    }
+
+    .step-nav-footer {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding: 10px 4px;
+    }
+    html[data-mode="step"] .step-nav-footer { display: flex; }
+
+    .footer-note {
+      margin-top: 22px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-soft);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        background: #FFFFFF !important;
+        color: #111111 !important;
+        font-size: 11.4px;
+        line-height: 1.48;
+      }
+      @page {
+        size: A4 landscape;
+        margin: 7mm 8mm;
+      }
+      .topbar, .legend-bar, .step-nav-footer { display: none !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .scene {
+        display: block !important;
+        box-shadow: none !important;
+        margin-bottom: 10px;
+        break-inside: avoid;
+      }
+      .split {
+        display: grid !important;
+        grid-template-columns: 46% 54% !important;
+        min-height: auto !important;
+      }
+      .wb-pane {
+        border-right: 1.5px dashed #B8AA92 !important;
+        border-bottom: none !important;
+        background-image: none !important;
+        background-color: #FAFAFA !important;
+        padding: 9px 12px !important;
+      }
+      .talk-pane { padding: 9px 13px !important; }
+      .wb-row { grid-template-columns: 1fr 1fr !important; }
+      .scene-header { padding: 6px 12px; }
+      .scene-title { font-size: 13.5px; }
+      .pane-tag { margin-bottom: 6px; font-size: 10.5px; }
+      .hand { font-size: 11.8px; line-height: 1.44; }
+      .hand-box { padding: 5px 8px; margin: 4px 0; }
+      .wb-quote { font-size: 11.2px; }
+      .wb-list { margin: 2px 0; padding-left: 15px; }
+      .wb-list li { margin: 2px 0; }
+      .cue { font-size: 11.4px; margin: 6px 0 3px; }
+      .script-block { padding: 6px 9px; margin: 3px 0 6px; font-size: 11.5px; }
+      .explain-ul { font-size: 11.2px; margin: 3px 0 5px; padding-left: 16px; }
+      .explain-ul li { margin: 2.5px 0; }
+      .qa-mini { padding: 5px 9px; margin-top: 5px; font-size: 11px; }
+      #s8.scene { break-before: page; break-inside: avoid; margin-bottom: 6px; }
+      .appendix-body { padding: 8px 10px; }
+      .summary-table { font-size: 9.6px; line-height: 1.32; }
+      .summary-table th, .summary-table td { padding: 4px 6px; }
+      .summary-table code { font-size: 9.2px; padding: 0 3px; }
+      .footer-note { margin-top: 6px; padding-top: 6px; font-size: 10px; }
+      html[data-practice="on"] .talk-body { filter: none !important; opacity: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="header-row">
+        <div class="title-wrap">
+          <h1>白板手书 + 口述解释全量指南：联接保障 Agent 评测与自进化体系</h1>
+          <p>左栏照着在白板手书画图 · 右栏直接开口解释给架构师听 · 附脱稿练习模式</p>
+        </div>
+        <div class="controls">
+          <button class="ctrl-btn" id="btn-practice" data-lavish-ui="true" type="button">脱稿练习（隐藏解释）</button>
+          <button class="ctrl-btn" id="btn-mode" data-lavish-ui="true" type="button">切为逐幕演练</button>
+          <button class="ctrl-btn" id="btn-theme" data-lavish-ui="true" type="button">切换 GitHub 简洁</button>
+          <button class="ctrl-btn" id="btn-print" data-lavish-ui="true" type="button">打印手卡 / PDF</button>
+        </div>
+      </div>
+      <nav class="step-bar" aria-label="幕次跳转">
+        <button class="step-tab active" data-target="s0" data-lavish-ui="true" type="button">开场立框架</button>
+        <button class="step-tab" data-target="s1" data-lavish-ui="true" type="button">1. 业界记忆</button>
+        <button class="step-tab" data-target="s2" data-lavish-ui="true" type="button">2. 意图阶梯与基准</button>
+        <button class="step-tab" data-target="s3" data-lavish-ui="true" type="button">3. AISF 工程落地</button>
+        <button class="step-tab" data-target="s4" data-lavish-ui="true" type="button">4. 联接难点与造集</button>
+        <button class="step-tab" data-target="s5" data-lavish-ui="true" type="button">5. 规范自查</button>
+        <button class="step-tab" data-target="s6" data-lavish-ui="true" type="button">6. 题目质量检验</button>
+        <button class="step-tab" data-target="s7" data-lavish-ui="true" type="button">7. 自进化题怎么设计</button>
+        <button class="step-tab" data-target="s8" data-lavish-ui="true" type="button">附：质检与 RSI 总结子表</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="legend-bar">
+      <div class="pen-legend">
+        <span><strong>白板记号笔配色建议：</strong></span>
+        <span><i class="dot" style="background:var(--pen-black);"></i>黑色 = 主骨架与流程</span>
+        <span><i class="dot" style="background:var(--pen-blue);"></i>蓝色 = 电信真实原话例子</span>
+        <span><i class="dot" style="background:var(--pen-red);"></i>红色 = 重点、红线与反向关键点</span>
+        <span><i class="dot" style="background:var(--pen-green);"></i>绿色 = 我们采纳落地的机制</span>
+      </div>
+      <span>全程建议耗时：约 10–12 分钟（点击“脱稿练习”可模糊右栏自测，鼠标悬停即显）</span>
+    </div>
+
+    <!-- ==================== SCENE 0 ==================== -->
+    <article class="scene active" id="s0">
+      <div class="scene-header">
+        <h2 class="scene-title">开场：先在白板最上方画一条总主线，立住全局</h2>
+        <span class="scene-meta">约 30 秒 · 先定预期</span>
+      </div>
+      <div class="split">
+        <div class="wb-pane">
+          <span class="pane-tag tag-wb">白板手书（黑笔写顶部，红笔圈关键词）</span>
+          <div class="hand">
+            <div class="wb-flow" style="justify-content:center; margin-top:12px;">
+              <span class="wb-node blue">1. 怎么造集</span>
+              <span>→</span>
+              <span class="wb-node">2. 规不规范</span>
+              <span>→</span>
+              <span class="wb-node">3. 题好不好</span>
+              <span>→</span>
+              <span class="wb-node red">4. 造自进化题</span>
+            </div>
+            <div class="hand-box dashed" style="margin-top:14px;">
+              <span class="p-red">一句话定位：</span>不是凭经验手写对话再标答案，<br/>
+              而是 <strong>业界范式 + AISF 工程 + 电信业务真实约束</strong> 闭环落地。
+            </div>
+          </div>
+        </div>
+        <div class="talk-pane">
+          <span class="pane-tag tag-talk">口述解释</span><span class="practice-hint">悬停查看解释</span>
+          <div class="talk-body">
+            <div class="cue">怎么开场（拿笔一边写顶部四个方框，一边说）：</div>
+            <div class="script-block">
+              <p>“今天花十分钟对齐一下我们联接保障 Agent 的评测体系。我就画白板顶上这四个框：第一，基础评测集怎么科学造出来；第二，工程规范怎么自查补齐；第三，造出来的题本身好不好怎么验证；第四，怎么专门针对系统自进化来设计评测题。”</p>
+            </div>
+            <p style="margin:0; color:var(--text-muted); font-size:13.6px;"><strong>节奏提示</strong>：开场不要展开细节，先让架构师知道整场汇报的边界和顺序，后面被插话也能随时指回顶上这四个框收口。</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ==================== SCENE 1 ==================== -->
+    <article class="scene" id="s1">
+      <div class="scene-header">
+        <h2 class="scene-title">第 1 块：业界怎么做 —— 底层记忆与状态机演进</h2>
+        <span class="scene-meta">约 1 分钟 · 白板左上部</span>
+      </div>
+      <div class="split">
+        <div class="wb-pane">
+          <span class="pane-tag tag-wb">白板手书（画新旧对比箭头）</span>
+          <div class="hand">
+            <div class="hand-box dashed">
+              <span class="strike">过去：历史打包成大文章 → 一次问答</span> <span class="p-red">✗（像开卷阅读理解）</span>
+            </div>
+            <div class="wb-arrow">↓ 现在：逐轮增量推进</div>
+            <div class="wb-flow">
+              <span class="wb-node">旧习惯</span><span>→</span>
+              <span class="wb-node red">新信息覆写</span><span>→</span>
+              <span class="wb-node">塞无关聊天</span><span>→</span>
+              <span class="wb-node green">再考还记不记得</span>
+            </div>
+            <div class="hand-box green" style="margin-top:10px;">
+              <ul class="wb-list">
+                <li><strong>拆开过程验</strong>：<span class="p-red">写入 / 更新 / 检索</span> 各自查幻觉和遗漏（<code>HaluMem</code>、<code>MemoryAgentBench</code>、<code>BEAM</code>）</li>
+                <li><strong>两边一起改状态</strong>：<code>Agent 查后台</code> <span class="p-blue">↔</span> <code>用户按引导调终端</code>（$\tau^2$-bench，含电信排障）</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="talk-pane">
+          <span class="pane-tag tag-talk">口述解释</span><span class="practice-hint">悬停查看解释</span>
+          <div class="talk-body">
+            <div class="cue">指着“打包成大文章打叉”讲演进：</div>
+            <div class="script-block">
+              <p>“先看业界在记忆和状态机上的变化。早年像 <code>LoCoMo</code>、<code>LongMemEval</code> 偏重把历史记录拼成一篇长文章做静态问答，更像开卷考阅读理解。但真实 Agent 是边聊边写记忆的。”</p>
+              <p>“所以现在的基准全面转向了<strong>逐轮增量推进</strong>：比如 <code>MemoryAgentBench</code> 专门考新事实来了之后旧习惯能不能真正覆写忘掉；<code>BEAM</code> 往中间塞海量无关聊天，看关键信息会不会被冲淡；<code>HaluMem</code> 把写入、更新、检索拆开单独验收，不再只看最后蒙对没有。”</p>
+              <p>“更贴近我们的是 $\tau^2$-bench，它里面正好有电信故障排查场景——用户不再只是传话筒，而是 Agent 查后台的同时，用户也要按引导操作终端设备，双方共同改变环境状态，并用原子组件拼装可验证的复杂任务。”</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ==================== SCENE 2 ==================== -->
+    <article class="scene" id="s2">
+      <div class="scene-header">
+        <h2 class="scene-title">第 2 块：业界怎么做 —— 意图理解（对齐表 2 骨架 + 已下载开源基准）</h2>
+        <span class="scene-meta">约 2.5 分钟 · 白板左下部 · 重点用蓝笔写电信原话</span>
+      </div>
+      <div class="split">
+        <div class="wb-pane">
+          <span class="pane-tag tag-wb">白板手书（大乘号 + 从清楚到难缠的阶梯）</span>
+          <div class="hand">
+            <div class="hand-box blue" style="text-align:center;">
+              <strong>意图评测 = 底层业务要素</strong>（对象 · 时间 · 体验参数）<br/>
+              <span class="p-red">× 表层表达难度阶梯</span>（由清楚到难缠）
+            </div>
+            <div class="hand-box" style="padding:8px 11px;">
+              <strong>1. 精确完整</strong>（打散语序 / 新开 A 别动 B）
+              <span class="wb-quote">“下午新开钉钉会议，别动我晚上已排好的虎牙直播”</span>
+            </div>
+            <div class="hand-box" style="padding:8px 11px;">
+              <strong>2. 变体与上下文</strong>（<code>CLINC150</code> · <code>C3-Bench</code> · <code>RUT-Bench</code>）
+              <span class="wb-quote">“能帮我保个 1080P 吗？”（轻疑问授权）<br/>“假如开了标准档够吗？先问问暂不开”（假设咨询）<br/>“明晚八点，换腾讯会议”（次轮极简换槽）<br/>“按上周五顺畅那次来，别用周六卡顿那次”</span>
+            </div>
+            <div class="hand-box" style="padding:8px 11px;">
+              <strong>3. 模糊与隐含诉求</strong>（<code>IndirectRequests</code> · <code>UserBench</code>）
+              <span class="wb-quote">“过江隧道那段，腾会按老样子保稳”（私有简称靠记忆）<br/>“酒店发微信文件一直失败，两点还要投屏”（压根不提加速）</span>
+            </div>
+            <div class="hand-box red" style="padding:8px 11px;">
+              <strong>4. 错误、闲聊与越界</strong>（<code>RUT-Bench</code> · <code>AbstentionBench</code> · <code>CLINC150</code> · <code>TACT</code>）
+              <span class="wb-quote">“顺便勾个 VIP 独占频段锁定”（夹带伪开关）<br/>“老断线干脆把套餐停机算了！”（情绪反语，实为排障）<br/>“家里宽带移到书房能上门吗？”（像电信业务但越权）<br/>拿过期月包下单 / 业务前后穿插闲聊吐槽</span>
+            </div>
+            <div class="hand-box" style="padding:8px 11px;">
+              <strong>5. 缺字段与多轮澄清</strong>（<code>Lost in Conversation</code> · <code>ClarifyBench</code>）
+              <span class="wb-quote">“明晚玩游戏，时延低于 30ms”（缺应用，拆片挤牙膏释放）</span>
+            </div>
+          </div>
+        </div>
+        <div class="talk-pane">
+          <span class="pane-tag tag-talk">口述解释</span><span class="practice-hint">悬停查看解释</span>
+          <div class="talk-body">
+            <div class="cue">先画上面那个大乘号，说明为什么不零散讲“表达”而是讲“意图”：</div>
+            <div class="script-block">
+              <p>“第二块是意图理解。我们参照自己的维度表二，把它画成一个乘积：<strong>底层业务要素</strong>不管用户怎么说，最后都要落到业务对象、保障时间和体验参数——比如同样是抖音，开直播和刷短视频不同；前台直播加后台网盘要能并发；资源不够时画质能降到 720P 但时延不能超 30ms。”</p>
+              <p>“难的是乘上<strong>表层的真实说话方式</strong>。我们把下载的这批开源对话基准，直接对应到了从清楚到难缠的五个台阶上：”</p>
+            </div>
+            <ul class="explain-ul">
+              <li><strong>精确完整</strong>：信息都给了，但把语序打散、插背景干扰，再考“新开钉钉会议，别动晚上已排好的虎牙”这种跨意图保护。</li>
+              <li><strong>变体与上下文</strong>：实测 <code>CLINC150</code> 发现正向请求里 <code>35%–40%</code> 都是轻疑问祈使句（“能帮我保个 1080P 吗？”），绝不能一见问号就判只咨询；再按 <code>C3-Bench</code> 去中文翻译腔，支持次轮零主语直接换槽，以及跨历史单据挑“顺畅那次、别用卡顿那次”。</li>
+              <li><strong>模糊与隐含诉求</strong>：参考 <code>IndirectRequests</code> 和 <code>UserBench</code>，一种是靠记忆解码“过江隧道、老样子”这类私有简称，另一种是压根不说“保障/加速”，纯抱怨“发微信文件一直加载失败、下午要投屏”，要听懂背后的诉求。</li>
+              <li><strong>错误、闲聊与越界</strong>：这块最贴近线上踩坑——<code>RUT-Bench</code> 教我们在合法请求里混进系统压根没有的伪开关测诚实度；<code>AbstentionBench</code> 考拿过期套餐下单时的前提核查；<code>CLINC150</code> 区分明显闲聊和“宽带移机上门”这种带着电信词但越权的业务；加上气急了说“干脆停机退订”的情绪反语，以及 <code>FusedChat</code> / <code>TACT</code> 的聊完闲聊接回业务槽位。</li>
+              <li><strong>缺字段与多轮澄清</strong>：参考 <code>Lost in Conversation</code> 把完整指令切碎成原子片、首轮只吐极短动作后面逐轮“挤牙膏”释放；参考 <code>ClarifyMT-Bench</code> / <code>ClarifyBench</code> 严格要求缺什么精准问什么、已知项绝不重问。</li>
+            </ul>
+            <div class="qa-mini">
+              <strong>随口补一句工程落地（架构师很看重）：</strong>我们把这些基准直接写进了合成硬规范——加 <code>3%–5%</code> 口语错字、按真实高发组合叠加难点（如中途改口叠缺槽、伪参数叠催促），而且同一底层任务成对生成“规范基线”和“表层扰动版”，确保表层怎么折腾都不改底层标准答案。
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ==================== SCENE 3 ==================== -->
+    <article class="scene" id="s3">
+      <div class="scene-header">
+        <h2 class="scene-title">第 3 块：公司 AISF 怎么工程落地（我们直接复用什么）</h2>
+        <span class="scene-meta">约 1.5 分钟 · 白板中部</span>
+      </div>
+      <div class="split">
+        <div class="wb-pane">
+          <span class="pane-tag tag-wb">白板手书（四行要点 + 一个极简排序公式）</span>
+          <div class="hand">
+            <div class="hand-box">
+              <strong>① 不让模型瞎编题</strong><br/>
+              <code>业务场景树</code> + <code>真实实体库 &amp; 前置依赖</code> → <span class="p-green">80% 可执行</span> + 失败案例回流
+            </div>
+            <div class="hand-box">
+              <strong>② 拆开评估</strong><br/>
+              <code>底座模型</code> <span class="p-red">|</span> <code>工程调度框架 (Harness)</code><br/>
+              <span style="font-size:13.5px; color:var(--text-muted);">单独白盒测：状态 / 上下文 / 记忆 / 工具 / 技能</span>
+            </div>
+            <div class="hand-box">
+              <strong>③ 混合造题 + 分集沉淀</strong><br/>
+              <code>精选公开题</code> + <code>痛点模板加压</code>（改长度 / 加干扰 / 造冲突）<br/>
+              → 沉淀：<span class="p-blue">回归集（防退化）</span> + <span class="p-green">能力集（探上限）</span>
+            </div>
+            <div class="hand-box green">
+              <strong>④ 过程触发 + 结果正确，按完成度硬分层</strong><br/>
+              $$F_i = \frac{k_i + \lambda \cdot U_i}{M + \lambda} \quad (0 &lt; \lambda &lt; 1)$$
+              <span class="p-red" style="font-size:13.5px;">铁律：没做完但话术漂亮，永远排不到做完的前面！</span>
+            </div>
+          </div>
+        </div>
+        <div class="talk-pane">
+          <span class="pane-tag tag-talk">口述解释</span><span class="practice-hint">悬停查看解释</span>
+          <div class="talk-body">
+            <div class="cue">指着白板中间这四块，突出“我们不是重造轮子，而是对齐内部最佳实践”：</div>
+            <div class="script-block">
+              <p>“光有业界方法还不够，工程上怎么落地，我们直接对齐了公司 AISF 跑通的四套做法：”</p>
+              <p>“第一，<strong>源头约束保可执行</strong>。AISF 不让模型凭空编题，先用业务场景树划清能力维度，再挂上真实的资源实体库和前置依赖（比如必须先搜索收藏才能操作），把任务可执行率稳在 <code>80%</code> 左右，同时把真实失败案例回流扩充题库。”</p>
+              <p>“第二，<strong>把模型能力和框架调度拆开评</strong>。固定模型、任务和环境，把调度框架（Harness）作为唯一变量，拆出状态、上下文、记忆、工具、技能这些组件做白盒评估，出问题立刻知道是底座模型弱还是框架调度写得差。”</p>
+              <p>“第三，<strong>公开精选加核心模板加压</strong>。像 <code>MetaAgent-Trace-Bench</code>，一边精选清洗外部高质量集，一边针对典型痛点写模板——比如工具返回超长被截断能不能补读找回、上下文压缩后精确数字记不记得住——靠改业务内容、加长度和冲突生成可控变体，最后拆成固定口径防退化的<strong>回归集</strong>和探边界的<strong>能力集</strong>。”</p>
+              <p>“第四，<strong>过程和结果一起验，且按完成度硬分层</strong>。既用 Hook 查底层机制有没有真正触发，也查最终结果对不对；质量打分先按检查项完成数 $k_i / M$ 做硬分层，同一层里再用细节质量分 $U_i$ 微调（权重 $\lambda &lt; 1$），数学上保证完成度高一档的轨迹永远排在低一档前面，不会出现没做完靠话术漂亮反超的倒挂。”</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ==================== SCENE 4 ==================== -->
+    <article class="scene" id="s4">
+      <div class="scene-header">
+        <h2 class="scene-title">第 4 块：我们联接场景为什么难 &amp; 怎么造集</h2>
+        <span class="scene-meta">约 2.5 分钟 · 白板右上部 · 全场核心痛点</span>
+      </div>
+      <div class="split">
+        <div class="wb-pane">
+          <span class="pane-tag tag-wb">白板手书（先画左右痛点框，再画构造主链）</span>
+          <div class="hand">
+            <div class="wb-row">
+              <div class="hand-box blue" style="margin:0;">
+                <strong>网元单据（&gt;65%）</strong>
+                <ul class="wb-list" style="font-size:13.5px;">
+                  <li>腾讯会议 · 14:00-15:00</li>
+                  <li><strong>基站 #4021</strong>（<span class="p-red">绝不写地名</span>）</li>
+                  <li>不标好坏（混 &lt;5分钟误触单、卡顿异常单）</li>
+                </ul>
+              </div>
+              <div class="hand-box amber" style="margin:0;">
+                <strong>聊天对话</strong>
+                <ul class="wb-list" style="font-size:13.5px;">
+                  <li>“<span class="p-blue">公司会议室</span>开会老卡”</li>
+                  <li>个人简称 / 改口 / 3–7天临时规则</li>
+                  <li><span class="p-red">绝不提基站号</span>（混纯咨询）</li>
+                </ul>
+              </div>
+            </div>
+            <div class="wb-arrow p-red">▲ 必须自己把 #4021 ↔ 会议室 对上，还要自己筛掉误触/卡顿噪声 ▲</div>
+
+            <div class="hand-box" style="margin-top:8px;">
+              <strong>① 定用户底子</strong>：低/中/高活跃（2周～半年）| 源头切开 <code>Dev / Eval / Held-out</code> | 预埋基站↔地名与主力/平替/冷启动应用
+            </div>
+            <div class="hand-box red">
+              <strong>② 先定考题，再倒推历史</strong>：锁死记忆/意图配额、正反 <code>6:4</code>、表 2 难例与不配合用户 <span class="p-red">⇐ 倒推前面该埋哪些单据与对话</span>
+            </div>
+            <div class="hand-box">
+              <strong>③ 一条时间轴，四个点算死答案</strong>：严格递增流水 → 状态机在 <strong>中途 / 临时规则期内 / 过期后 / 结束</strong> 切出确定性快照
+            </div>
+            <div class="hand-box">
+              <strong>④ 单据与对话分开生成</strong>：单据纯规则直出（零地名）| 对话模型口语润色 | <code>3GPP</code> 八字段接口 | 挂原始 ID 全程溯源
+            </div>
+            <div class="hand-box green">
+              <strong>⑤ 硬规则全检 + 捂住蓝图盲测反推</strong>：规则查时序/占比/去重/零泄露 → <span class="p-red">盖住出题蓝图</span>，换异构模型只读最终数据反推，推不出直接修生成器！
+            </div>
+          </div>
+        </div>
+        <div class="talk-pane">
+          <span class="pane-tag tag-talk">口述解释</span><span class="practice-hint">悬停查看解释</span>
+          <div class="talk-body">
+            <div class="cue">先拿红笔敲一敲上面两个并排框，讲透为什么不能直接套现成开源集：</div>
+            <div class="script-block">
+              <p>“落到我们联接保障，为什么不能直接拿开源集或纯对话集？看白板这两个框就明白了：我们线上 <code>65%</code> 以上的用户历史不在聊天里，而在<strong>结构化网元单据</strong>里。单据只记应用、时间、指标和<strong>基站号</strong>，绝不写‘公司会议室’；生活地名、自定义简称、改口和持续 3 到 7 天的临时规则全在<strong>对话</strong>里。Agent 必须自己跨来源把基站号和地名对上。”</p>
+              <p>“而且单据本身不标好坏，混着不到 5 分钟就被取消的误触单、执行期间实际卡顿的异常单，加上纯咨询对话，Agent 得自己把噪声踢出去。再加上临时规则有效期内生效、过期要彻底回退，只在历史末尾评一次根本测不出来。”</p>
+            </div>
+            <div class="cue">再顺着 ① 到 ⑤ 讲造题流水线，重点强调 ② 的倒推和 ⑤ 的盲测：</div>
+            <ul class="explain-ul">
+              <li><strong>定底子并源头隔离</strong>：按活跃度拉开时间跨度，源头物理切开开发、验证和留出测试集防过拟合，幕后埋好基站与地名映射和不同频次的软件角色。</li>
+              <li><strong>先定考题再倒推历史</strong>：顺着时间随手写故事一定漏考或者前后圆不上，所以我们用最大余额法先把各维度题量、正反例 <code>6:4</code>、表 2 的复杂表达和 <code>3GPP</code> 八字段半结构化输入全锁死，反过来推历史上该埋哪些事件。</li>
+              <li><strong>唯一时间轴算死答案</strong>：把主线、支线、临时规则和噪声按时间严格排成一条线；同一场景用得越多，对话自然从首次追问过渡到熟悉后简略表达。由确定性状态机一次性算出记忆有效期，在<strong>中途、临时规则期内、过期后、结束</strong>切出标准答案——全靠状态机算死，不是大模型猜的。</li>
+              <li><strong>分开生成防泄题</strong>：结构化单据纯用规则引擎直出，物理杜绝地名泄露；口语对话交给大模型润色且锁死底层事实；每条有效记忆回挂原始事件 ID，随时溯源。</li>
+              <li><strong>硬规则加盲测反推</strong>：先过时序、占比、去重、零泄露等硬规则；最关键的是把幕后蓝图彻底捂住，换另一个异构大模型（如 <code>qwen3.7-plus</code>）只看最终单据和对话，看能不能反推出全部标准答案——推不出绝不手工改样本凑合，直接追修底层生成规则。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ==================== SCENE 5 ==================== -->
+    <article class="scene" id="s5">
+      <div class="scene-header">
+        <h2 class="scene-title">第 5 块：做得规不规范 —— BetterBench 生命周期自查与取舍</h2>
+        <span class="scene-meta">约 1.5 分钟 · 进入评测质量校验</span>
+      </div>
+      <div class="split">
+        <div class="wb-pane">
+          <span class="pane-tag tag-wb">白板手书（生命周期横线 + 重点补齐项）</span>
+          <div class="hand">
+            <div class="wb-flow" style="justify-content:center;">
+              <span class="wb-node">设计</span><span>→</span>
+              <span class="wb-node red">实现(业界最弱)</span><span>→</span>
+              <span class="wb-node">文档</span><span>→</span>
+              <span class="wb-node">维护</span>
+            </div>
+            <div class="hand-box amber" style="margin-top:8px;">
+              <strong>BetterBench 测 24 个大榜单的教训：</strong><br/>
+              • 实现最薄弱（缺复现脚本 / 缺方差 / 无防污染）<br/>
+              • 只报裸准确率，没有上下界参照，看不出含金量
+            </div>
+            <div class="hand-box green">
+              <strong>我们结合电信场景，优先补齐：</strong>
+              <ul class="wb-list">
+                <li><span class="p-red">参照基线坐标系</span>：高频默认猜测(下界) / 无记忆 / 真值记忆(上界) + 少量人工参照</li>
+                <li><span class="p-red">置信区间</span>：重复跑 $k \ge 3$ 次，报均值与 <code>95%</code> 置信区间</li>
+                <li><strong>同义微扰测试</strong>：抽 <code>20–30</code> 题改词序/语气测波动</li>
+                <li><strong>防污染与边界</strong>：写入 Canary 标识、<code>LICENSE</code>、数据卡明示电信域边界与模拟用户局限性</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="talk-pane">
+          <span class="pane-tag tag-talk">口述解释</span><span class="practice-hint">悬停查看解释</span>
+          <div class="talk-body">
+            <div class="cue">转折到“工程规范自查”，先抛架构师最关心的问题：</div>
+            <div class="script-block">
+              <p>“数据造出来了，下一个很实际的问题是：工程上规不规范、别人能不能复现、跑出来的分数有没有水分？这里我们拿斯坦福 NeurIPS 2024 的 <strong>BetterBench</strong> 全生命周期检查框架给自己做了一轮体检。”</p>
+              <p>“BetterBench 评估过业界二十四个著名基准，发现一个很扎心的通病：大家设计和文档写得挺好看，但<strong>实现阶段普遍很弱</strong>——缺一键复现脚本、不报方差、不防数据污染，而且只丢出一个裸分数，既没有默认猜测下界，也没有人类或真值上界。”</p>
+              <p>“对照自查之后，我们不做形式主义的通用榜单包装，把精力全压在影响工程判断的四个硬缺口上：第一，实测高频默认猜测、无记忆和真值记忆这几把标尺，先把分数坐标系立起来；第二，告别单点分，统一多次运行报 <code>95%</code> 置信区间，防止把 1% 的随机波动误判为算法提分；第三，抽二三十题做同义改写微扰，验证模型不会因为换句说法就剧烈抖动；第四，补齐防训练污染的 Canary 标识、正式使用协议，并在数据卡里白纸黑字写清楚只适用电信保障域和模拟用户的固有偏差，避免跨领域误用。”</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ==================== SCENE 6 ==================== -->
+    <article class="scene" id="s6">
+      <div class="scene-header">
+        <h2 class="scene-title">第 6 块：题目本身好不好 —— 质量指标取舍与电信专项卡口</h2>
+        <span class="scene-meta">约 2 分钟 · 重点讲“为什么放弃什么”</span>
+      </div>
+      <div class="split">
+        <div class="wb-pane">
+          <span class="pane-tag tag-wb">白板手书（红叉放弃与绿勾必跑）</span>
+          <div class="hand">
+            <div class="hand-box red">
+              <strong>✗ 明确放弃（通用大榜单指标）</strong>
+              <ul class="wb-list" style="font-size:13.8px;">
+                <li><span class="strike">Arena-Hard 区分度</span>（需 10–20 个通用模型排大榜）</li>
+                <li><span class="strike">完整 IRT 单题拟合</span>（至少需 6–10 个跨度大的模型，少配置会严重失真）</li>
+              </ul>
+            </div>
+            <div class="hand-box green">
+              <strong>✓ 我们每批必跑的校验卡口</strong>
+              <ul class="wb-list" style="font-size:13.8px;">
+                <li><strong>抓异常题</strong>：水题(无记忆对 <code>&lt;35%</code>) / 坏题(真值全错 <code>=0</code>) / 倒挂题 / 默认值捷径题</li>
+                <li><strong>BenchBench 方向一致</strong>：先看置信区间分离再判方向（<code>+1 / 0 / -1</code>）→ 校准 <code>20</code> 人小集对齐 <code>200</code> 人全量、自动裁判对齐人工专家</li>
+                <li><strong>电信专项硬门槛</strong>：需记忆题上 <span class="p-red">无记忆 &lt;25% · 真值 &gt;70%</span>；负例迷惑度 <code>NIR</code>；历史盲测可推率 <span class="p-blue">≥95%</span>（实测 <code>95.35%</code>）</li>
+                <li><strong>分层防盲区</strong>：单维与复合题（约 <code>55%</code>）拆开算；揪出维度×性格打架组合</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="talk-pane">
+          <span class="pane-tag tag-talk">口述解释</span><span class="practice-hint">悬停查看解释</span>
+          <div class="talk-body">
+            <div class="cue">先主动把放弃的指标摆在台面上，架构师会觉得你思考很克制、懂边界：</div>
+            <div class="script-block">
+              <p>“规范查完，接下来用数据验证题目本身好不好。这里我们主动砍掉了业界两类很热但其实不适合我们的指标：一个是 <strong>Arena-Hard 区分度</strong>，要凑十几二十个通用大模型排榜单；另一个是<strong>完整 IRT 单题拟合</strong>，最新论文已经证明至少要 6 到 10 个能力跨度大的独立模型参数才稳，我们评的是单一业务线 Agent，硬套不仅浪费成本，参数还会失真。”</p>
+              <p>“我们换成四道直接帮我们抓坏题的实用卡口：”</p>
+            </div>
+            <ul class="explain-ul">
+              <li><strong>直接抓异常题</strong>：拿默认值脚本、无记忆基线和真值记忆跑一轮——无记忆都能答对的是水题（压在 <code>35%</code> 以下）；真值直接喂给模型还全错的，必然是题干歧义或标答算错了（要求清零）；无记忆答对、接了真值反倒答错的倒挂题送去复审；默认值脚本得分高的说明有捷径漏洞。</li>
+              <li><strong>抽样与裁判一致性（BenchBench）</strong>：传统排序相关会被 <code>0.5%</code> 的微小波动带偏。BenchBench 先看两组配置的置信区间有没有分开，分开且同向记 <code>+1</code>、反向记 <code>-1</code>、重叠记 <code>0</code>。我们用它确认两件事：日常拿 20 人抽样集调优的方向和 200 人全量集一致；自动裁判和人类 QA 专家排出的优劣顺序一致。</li>
+              <li><strong>电信专项卡口</strong>：在需要记忆的子集上，无记忆得分必须压在 <code>25%</code> 以下、真值记忆要在 <code>70%</code> 以上，拉开真正的记忆含金量；负例上要能测出真实迷惑度；遮住答案只看历史单据和对话的可推率必须在 <code>95%</code> 以上（目前 <code>batch_03_20u</code> 实测已经达到 <code>95.35%</code>，均分 <code>4.93/5</code>）。</li>
+              <li><strong>分层拆开看防总分掩盖</strong>：复合题占了 <code>55%</code>，不能只看总均分。把单维、复合、以及不同用户性格搭配拆开查，如果像“超套餐协商 × 自相矛盾性格 × 多意图并发”这种搭配在真值下全错，说明规则本身互相打架，直接收紧兼容白名单禁用。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ==================== SCENE 7 ==================== -->
+    <article class="scene" id="s7">
+      <div class="scene-header">
+        <h2 class="scene-title">第 7 块：下一步方向 —— 如何针对自进化设计评测题（思路点到为止）</h2>
+        <span class="scene-meta">约 1–1.5 分钟 · 轻量收官</span>
+      </div>
+      <div class="split">
+        <div class="wb-pane">
+          <span class="pane-tag tag-wb">白板手书（极简三行思路 + 闭环箭头，不展开具体题面）</span>
+          <div class="hand">
+            <div class="hand-box red">
+              <strong>先划清方向：</strong>单个用户记偏好（基础能力） <span class="p-red">≠</span> 跨用户策略自进化<br/>
+              <span style="font-size:13.5px;">固定底座模型与电信只读底表不动，只演进 <strong>可插拔 Prompt / Skill</strong></span>
+            </div>
+
+            <div class="hand-box blue">
+              <strong>怎么定自进化出题思路：</strong>
+              <ul class="wb-list" style="font-size:13.8px;">
+                <li><strong>① 从评测弱项定向长出来</strong>：先跑基础评测，针对暴露出的系统性薄弱维度（如多意图参数复用、噪声历史过滤、跨场景记忆防串味）定向建专题进化集</li>
+                <li><strong>② 同规律、全换人（防背题）</strong>：<code>Dev</code> 暴露错因改写 Skill → <code>Eval</code> 留老能力防退化 → <code>Held-out</code> 换全新用户、新简称、新组合盲测</li>
+                <li><strong>③ 可消融、守底线</strong>：支持记忆 Skill 与意图 Skill 独立热插拔对比；严禁新版 Skill 夹带 <code>Dev</code> 样本信息或导致 Token 失控</li>
+              </ul>
+            </div>
+
+            <div class="wb-flow" style="justify-content:center; margin-top:10px;">
+              <span class="wb-node">基础评测找弱项</span><span>→</span>
+              <span class="wb-node blue">定向建进化集</span><span>→</span>
+              <span class="wb-node">Eval 门禁</span><span>→</span>
+              <span class="wb-node green">Held-out 测净增益</span>
+            </div>
+          </div>
+        </div>
+        <div class="talk-pane">
+          <span class="pane-tag tag-talk">口述解释</span><span class="practice-hint">悬停查看解释</span>
+          <div class="talk-body">
+            <div class="cue">顺着前面评测的结果自然收口，讲清方向和思路即可，不用陷进具体题面：</div>
+            <div class="script-block">
+              <p>“最后顺带提一下下一步方向——<strong>怎么针对系统自进化来设计评测题</strong>，这里主要对齐一下思路。”</p>
+              <p>“前面做完基础评测之后，我们一定会看到系统在某些维度上能力明显偏弱，比如复杂的多意图拆解与参数复用，或者强噪声历史下的记忆过滤与跨场景检索。如果只靠单用户记偏好，换个新用户还得从头学；我们想验证的是，<strong>固定底座模型和电信只读规则表不动，系统能不能通过自主改写可插拔的意图和记忆 Skill，跨用户越用越强</strong>。”</p>
+            </div>
+            <ul class="explain-ul">
+              <li><strong>出题不拍脑袋，从评测弱项定向生长</strong>：初始模型本来就会的简单题拉不开差距；我们直接盯着前期评测暴露出来的系统性短板，针对“靠沉淀清晰 Skill 规则就能稳定攻克”的弱项维度定向扩题，作为进化考场。</li>
+              <li><strong>分区做到“同规律、全换人”</strong>：<code>Dev</code> 用来暴露短板和归纳改写规则；<code>Eval</code> 门禁里专门保留一部分基础能力题，防止改好了弱项却把老能力改退化；最终验收的 <code>Held-out</code> 考的是同一套底层规律，但把用户画像、应用简称和任务组合全部换成全新的，彻底堵死背题刷分。</li>
+              <li><strong>可插拔消融与防过拟合收口</strong>：支持单独换记忆 Skill、单独换意图 Skill 和联合更新做对照，上线前自动审计新版 Skill 不夹带 <code>Dev</code> 样本细节、控住 Token 增长，用全新盲测集上的净增益曲线说话。</li>
+            </ul>
+            <div class="qa-mini">
+              <strong>结束语（把话语权交回架构师）：</strong>“以上就是我们从评测集构造、规范自查、质量校验到自进化出题思路的整体框架。您看哪一块需要我再展开细聊？”
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ==================== SCENE 8: APPENDIX SUMMARY SUB-TABLE ==================== -->
+    <article class="scene" id="s8">
+      <div class="scene-header">
+        <h2 class="scene-title">附录子表：评测集质量检验维度与 RSI 自进化评测集构建总览</h2>
+        <span class="scene-meta">同步沉淀至 unified_table.xlsx 表 6 · 一表速查</span>
+      </div>
+      <div class="appendix-body">
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th style="width:15%;">评估大类 / 阶段</th>
+              <th style="width:6%;">编号</th>
+              <th style="width:16%;">子维度 / 核心检查项</th>
+              <th style="width:20%;">业界参考与取舍说明</th>
+              <th style="width:23%;">具体检验方法与构建要求</th>
+              <th style="width:20%;">合格参考线 / 落地口径</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="grp-cell" rowspan="3">一、工程规范自查<br/>（BetterBench）</td>
+              <td><code>Q1.1</code></td>
+              <td><strong>参照基线与分数边界</strong></td>
+              <td>参考 BetterBench 设计阶段；不照搬通用大模型榜单，建立电信垂直场景分数坐标系</td>
+              <td>实测高频默认猜测（下界）、无记忆基线、真值记忆（上界）与少量人工参照；明示仅适用电信网络保障域</td>
+              <td>消除单看裸准确率看不出含金量的问题，防套餐默认值虚高误判</td>
+            </tr>
+            <tr>
+              <td><code>Q1.2</code></td>
+              <td><strong>显著性与同义微扰</strong></td>
+              <td>参考 BetterBench 设计与文档阶段；针对大榜单只报单点分通病重点补齐</td>
+              <td>统一报重复运行（$k \ge 3$）均值与 Bootstrap <code>95%</code> 置信区间；抽 <code>20–30</code> 题做词序/语气微扰测试</td>
+              <td>避免将 <code>1%</code> 随机波动误判为提分，验证对表层表达微调的稳健性</td>
+            </tr>
+            <tr>
+              <td><code>Q1.3</code></td>
+              <td><strong>复现、防污染与数据卡</strong></td>
+              <td>参考 BetterBench 实现、文档与维护阶段</td>
+              <td>写入唯一 Canary 防污染标识、补齐 <code>LICENSE</code> 与禁训声明；整合数据卡（含局限性与联系人）及一键跑分脚本</td>
+              <td>防止评测集被抓取训练污染，支撑自研与开源方案一键横向复现</td>
+            </tr>
+            <tr class="drop-row">
+              <td class="grp-cell" rowspan="5">二、题目质量量化检验<br/>（指标取舍与卡口）</td>
+              <td class="drop-tag"><code>Q2.1</code></td>
+              <td class="drop-tag">多模型榜单指标（放弃）</td>
+              <td>评估 Arena-Hard 区分度与完整 IRT 拟合后明确放弃（分别需 <code>10–20</code> 与 <code>6–10</code> 个独立通用模型）</td>
+              <td>不为单一电信业务 Agent 硬凑十几个外部通用模型；放弃少配置下易严重失真的完整 IRT 参数拟合</td>
+              <td><span class="drop-tag">明确排除</span>；零额外成本避免失真统计指标干扰日常调优</td>
+            </tr>
+            <tr>
+              <td><code>Q2.2</code></td>
+              <td><strong>异常题直接查错</strong></td>
+              <td>参考 BetterBench 全对/全错/默认值命中筛查；每批必跑</td>
+              <td>借默认值脚本、无记忆基线与真值记忆试跑，筛出过简单水题、真值全错坏题、倒挂题与默认值捷径题</td>
+              <td>过简单题 <code>&lt; 35%</code>；真值记忆全错率为 <code>0</code>；倒挂题回流追修生成器</td>
+            </tr>
+            <tr>
+              <td><code>Q2.3</code></td>
+              <td><strong>抽样与裁判一致性</strong></td>
+              <td>参考 BenchBench；避免普通排序相关被 <code>0.5%</code> 波动带偏</td>
+              <td>看置信区间分离再判方向（<code>+1 / 0 / -1</code>），校准 <code>20</code> 人抽样集对齐 <code>200</code> 人全量、自动裁判对齐人工专家</td>
+              <td>一致率接近 <code>+1</code>（无显著方向反转），保证小集调优结论可外推</td>
+            </tr>
+            <tr>
+              <td><code>Q2.4</code></td>
+              <td><strong>电信跨来源记忆卡口</strong></td>
+              <td>自研必补（最高优先）；覆盖网元单据与对话隔离及业务噪声</td>
+              <td>检验需记忆题开闭卷分差、负例负干扰率 <code>NIR</code>、遮住答案历史盲测可推率，及表达覆盖与模板相似度去重</td>
+              <td>无记忆 <code>&lt; 25%</code>、真值 <code>&gt; 70%</code>；历史可推率 <code>≥ 95%</code>（实测 <code>95.35%</code>）；去重 <code>≤ 0.88</code></td>
+            </tr>
+            <tr>
+              <td><code>Q2.5</code></td>
+              <td><strong>分层维度与配置核查</strong></td>
+              <td>自研必补（防总分盲区）；防简单题掩盖高阶组合冲突</td>
+              <td>单维题（约 <code>45%</code>）与复合题（约 <code>55%</code>）拆开算；按“维度 × 对话模式 × 性格”查冲突组合并标小集方差</td>
+              <td>合法配置真值全错率为 <code>0</code>；冲突搭配立即禁用，关键组合在全量集补足</td>
+            </tr>
+            <tr>
+              <td class="grp-cell" rowspan="4">三、自进化（RSI）<br/>评测集构建思路</td>
+              <td><code>R3.1</code></td>
+              <td><strong>定位与环境只读边界</strong></td>
+              <td>采纳 <code>MemRSI</code> 策略/Skill 进化范式；区分单用户基础记忆，排除篡改底表</td>
+              <td>冻结底座模型、底层代码与电信只读底表（白名单、套餐、MOS 公式），仅演进可插拔意图与记忆 Skill</td>
+              <td>划清“单用户记偏好”与“跨用户策略自进化”边界，刚性底表 <code>100%</code> 不可改</td>
+            </tr>
+            <tr>
+              <td><code>R3.2</code></td>
+              <td><strong>从评测弱项定向生长</strong></td>
+              <td>由前期基础评测结果反哺造题；不用简单单意图凑数</td>
+              <td>针对暴露出的系统性短板定向扩题（如多意图参数复用、否定/咨询剥离、局部超套餐协商、强噪声历史过滤与分场景检索）</td>
+              <td>拉大初始版本与进化版本差距，聚焦可沉淀为通用 Skill 规则的薄弱维度</td>
+            </tr>
+            <tr>
+              <td><code>R3.3</code></td>
+              <td><strong>同规律全换人切分</strong></td>
+              <td>复用 <code>Dev / Eval / Held-out</code> 物理隔离，杜绝背题刷分</td>
+              <td><code>Dev</code> 暴露错因改写 Skill；<code>Eval</code> 留老单意图做门禁防退化；<code>Held-out</code> 考同一规律但全换新用户、新简称与新组合</td>
+              <td>确保改好弱项不改坏老能力，陌生新用户盲测检验真实可迁移泛化力</td>
+            </tr>
+            <tr>
+              <td><code>R3.4</code></td>
+              <td><strong>消融、净增益与防过拟合</strong></td>
+              <td>对齐可插拔架构与工程上线底线</td>
+              <td>支持仅换记忆、仅换意图与联合热插拔消融；看盲测净增益 $\Delta_{\text{RSI}}(t)$、轮次缩减、记忆 F1/<code>NIR</code>，并审计 Skill 内容与 Token</td>
+              <td>老单意图零退化；<code>100%</code> 业务合规；严禁 Skill 夹带 <code>Dev</code> 样本 ID/人名/标答</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <div class="step-nav-footer">
+      <button class="ctrl-btn" id="btn-prev" data-lavish-ui="true" type="button">← 上一幕</button>
+      <span id="step-indicator" style="font-size:13px; color:var(--text-muted); font-weight:600;">第 1 / 8 幕</span>
+      <button class="ctrl-btn" id="btn-next" data-lavish-ui="true" type="button">下一幕 →</button>
+    </div>
+
+    <footer class="footer-note">
+      <span>手书 + 口述全量指南 · 依据 <code>how_to_bench_benchmark/</code>（00–03 全系列）与《意图表达维度与因子表》（表 2）编制</span>
+      <span>提示：点击顶部「脱稿练习」可遮住右栏口述词，照着左栏白板草图演练，鼠标悬停即现</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const htmlEl = document.documentElement;
+      const tabs = Array.from(document.querySelectorAll('.step-tab'));
+      const scenes = Array.from(document.querySelectorAll('.scene'));
+      const btnPractice = document.getElementById('btn-practice');
+      const btnMode = document.getElementById('btn-mode');
+      const btnTheme = document.getElementById('btn-theme');
+      const btnPrint = document.getElementById('btn-print');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const indicator = document.getElementById('step-indicator');
+
+      let currentIndex = 0;
+
+      function updateActive(idx, scrollIfAll) {
+        currentIndex = Math.max(0, Math.min(scenes.length - 1, idx));
+        tabs.forEach((t, i) => t.classList.toggle('active', i === currentIndex));
+        scenes.forEach((s, i) => s.classList.toggle('active', i === currentIndex));
+        indicator.textContent = `第 ${currentIndex + 1} / ${scenes.length} 幕`;
+        btnPrev.disabled = currentIndex === 0;
+        btnNext.disabled = currentIndex === scenes.length - 1;
+        if (htmlEl.getAttribute('data-mode') === 'all' && scrollIfAll) {
+          scenes[currentIndex].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (htmlEl.getAttribute('data-mode') === 'step') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => updateActive(i, true));
+      });
+
+      btnPrev.addEventListener('click', () => updateActive(currentIndex - 1, false));
+      btnNext.addEventListener('click', () => updateActive(currentIndex + 1, false));
+
+      btnPractice.addEventListener('click', () => {
+        const on = htmlEl.getAttribute('data-practice') === 'on';
+        htmlEl.setAttribute('data-practice', on ? 'off' : 'on');
+        btnPractice.textContent = on ? '脱稿练习（隐藏解释）' : '退出脱稿（显示解释）';
+        btnPractice.classList.toggle('active', !on);
+      });
+
+      btnMode.addEventListener('click', () => {
+        const isStep = htmlEl.getAttribute('data-mode') === 'step';
+        htmlEl.setAttribute('data-mode', isStep ? 'all' : 'step');
+        btnMode.textContent = isStep ? '切为逐幕演练' : '切回全量通览';
+        btnMode.classList.toggle('active', !isStep);
+        updateActive(currentIndex, false);
+      });
+
+      btnTheme.addEventListener('click', () => {
+        const cur = htmlEl.getAttribute('data-theme');
+        const next = cur === 'parchment' ? 'github' : 'parchment';
+        htmlEl.setAttribute('data-theme', next);
+        btnTheme.textContent = next === 'parchment' ? '切换 GitHub 简洁' : '切换暖阳米纸';
+      });
+
+      btnPrint.addEventListener('click', () => {
+        const prevMode = htmlEl.getAttribute('data-mode');
+        htmlEl.setAttribute('data-mode', 'all');
+        setTimeout(() => {
+          window.print();
+          htmlEl.setAttribute('data-mode', prevMode);
+        }, 80);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (htmlEl.getAttribute('data-mode') !== 'step') return;
+        if (e.key === 'ArrowRight') updateActive(currentIndex + 1, false);
+        if (e.key === 'ArrowLeft') updateActive(currentIndex - 1, false);
+      });
+
+      window.addEventListener('load', () => {
+        if (window.renderMathInElement) {
+          renderMathInElement(document.body, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false },
+              { left: '\\[', right: '\\]', display: true }
+            ],
+            throwOnError: false
+          });
+        }
+        updateActive(0, false);
+      });
+    })();
+  </script>
+</body>
+</html>
